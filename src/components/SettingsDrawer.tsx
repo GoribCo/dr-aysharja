@@ -22,7 +22,7 @@ export default function SettingsDrawer() {
   function close() { dialog.current?.close() }
 
   return <>
-    <button ref={trigger} type="button" className="header-settings" aria-label={t.settings.panelTitle}
+    <button ref={trigger} type="button" className="icon-btn" aria-label={t.settings.panelTitle}
       title={t.settings.panelTitle} aria-haspopup="dialog" aria-expanded={open} aria-controls="display-settings"
       onClick={() => { dialog.current?.showModal(); setOpen(true) }}>
       <SettingsIcon />
@@ -36,12 +36,12 @@ export default function SettingsDrawer() {
       }}>
       <div className="settings-drawer-heading">
         <div><h2 id="display-settings-title">{t.settings.panelTitle}</h2><p>{t.settings.panelDescription}</p></div>
-        <button type="button" autoFocus className="header-settings" aria-label={t.settings.closePanel} onClick={close}>
+        <button type="button" autoFocus className="icon-btn" aria-label={t.settings.closePanel} onClick={close}>
           <CloseIcon />
         </button>
       </div>
       <div className="settings-drawer-content"><AppearanceSettings />
-        <Link href="/settings/" onClick={close} className="settings-drawer-link">{t.settings.allSettings}<span aria-hidden="true"> →</span></Link>
+        <Link href="/settings/" onClick={close} className="link">{t.settings.allSettings}</Link>
       </div>
     </dialog>
   </>

@@ -4,17 +4,17 @@ import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
 import matter from 'gray-matter'
-import { loadDoctorContent, loadContentSection, loadDoctorServices } from './loaders'
+import { listContentLanguages, loadDoctorContent, loadContentSection, loadDoctorServices } from './loaders'
 import { loadDoctorDetails, loadPractice } from './editable'
 
 function fixture(run: (edit: (filename: string, update: (data: any) => void) => void) => void) {
   const original = process.cwd()
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'doctor-editing-'))
-  fs.cpSync(path.join(original, 'content'), path.join(dir, 'content'), { recursive: true })
+  fs.cpSync(path.join(original, 'contents'), path.join(dir, 'contents'), { recursive: true })
   process.chdir(dir)
   try {
     run((filename, update) => {
-      const full = path.join(dir, 'content', filename)
+      const full = path.join(dir, 'contents', filename)
       const parsed = matter(fs.readFileSync(full, 'utf8'))
       const data = structuredClone(parsed.data)
       update(data)
@@ -27,11 +27,11 @@ function fixture(run: (edit: (filename: string, update: (data: any) => void) => 
 }
 
 test('one practice edit updates Home, Appointment, Contact and shared booking details', () => fixture(edit => {
-  edit('doctor/contact.md', data => {
+  edit('doctors/dr-aysharja/contact.md', data => {
     data.phone = '+8801000000000'
     data.bookingPhone = ''
   })
-  edit('doctor/en/chamber.md', data => {
+  edit('doctors/dr-aysharja/en/chamber.md', data => {
     data.chamber.name = 'Updated Clinic'
     data.chamber.address = 'New address'
     data.chamber.visitingDays = 'Monday'
@@ -40,7 +40,7 @@ test('one practice edit updates Home, Appointment, Contact and shared booking de
   const data = loadDoctorContent('en')
   assert.equal((data.home as any).chamberName, 'Updated Clinic')
   assert.equal((data.home as any).chamberAddress, 'New address')
-  assert.equal((data.home as any).consultationDays, 'Monday · 10 AM–2 PM')
+  assert.equal((data.home as any).consultationDays, 'Monday, 10 AM–2 PM')
   assert.deepEqual(data.appointment?.chambers, data.contact?.chambers)
   assert.equal(data.appointment?.chambers?.[0].name, 'Updated Clinic')
   assert.equal(data.site.appointment?.phone, '+8801000000000')
@@ -49,7 +49,7 @@ test('one practice edit updates Home, Appointment, Contact and shared booking de
 }))
 
 test('one doctor edit updates names, homepage credentials, profile and Qualifications', () => fixture(edit => {
-  edit('doctor/en/profile.md', data => {
+  edit('doctors/dr-aysharja/en/profile.md', data => {
     data.firstName = 'Updated'
     data.qualifications = ['Degree One', 'Degree Two']
     data.languages = ['Bengali', 'English', 'Hindi']
@@ -64,24 +64,24 @@ test('one doctor edit updates names, homepage credentials, profile and Qualifica
 }))
 
 test('service title and visibility changes reach Home without a second service list', () => fixture(edit => {
-  const serviceFile = fs.readdirSync('content/doctor/en/services').find(file => file.endsWith('.md'))!
-  edit(`doctor/en/services/${serviceFile}`, data => { data.title = 'Updated service'; data.order = -1; data.visible = true })
+  const serviceFile = fs.readdirSync('contents/specialities/orthopaedic/en/services').find(file => file.endsWith('.md'))!
+  edit(`specialities/orthopaedic/en/services/${serviceFile}`, data => { data.title = 'Updated service'; data.order = -1; data.visible = true })
   assert.equal((loadDoctorContent('en').home as any).services[0], 'Updated service')
-  edit(`doctor/en/services/${serviceFile}`, data => { data.visible = false })
+  edit(`specialities/orthopaedic/en/services/${serviceFile}`, data => { data.visible = false })
   const data = loadDoctorContent('en')
   assert.ok(!(data.home as any).services.includes('Updated service'))
   assert.ok(!data.servicesList.some(service => service.title === 'Updated service'))
 }))
 
 test('separate booking number, empty chamber and hidden pages are supported', () => fixture(edit => {
-  edit('doctor/contact.md', data => {
+  edit('doctors/dr-aysharja/contact.md', data => {
     data.phone = '+8801000000000'
     data.bookingPhone = '+8801000000001'
   })
-  edit('doctor/en/chamber.md', data => {
+  edit('doctors/dr-aysharja/en/chamber.md', data => {
     for (const key of Object.keys(data.chamber)) data.chamber[key] = ''
   })
-  edit('doctor/en/awards.md', data => { data.visible = false })
+  edit('doctors/dr-aysharja/en/awards.md', data => { data.visible = false })
   const data = loadDoctorContent('en')
   assert.equal(data.site.appointment?.phone, '+8801000000001')
   assert.equal(data.site.contact?.phone, '+8801000000000')
@@ -90,14 +90,14 @@ test('separate booking number, empty chamber and hidden pages are supported', ()
 }))
 
 test('doctor and practice field errors identify the editable file', () => fixture(edit => {
-  edit('doctor/en/profile.md', data => { data.qualifications = 'not a list' })
-  assert.throws(() => loadDoctorDetails('en'), /doctor\/en\/profile.md: qualifications/)
-  edit('doctor/contact.md', data => { data.phone = 12345 })
-  assert.throws(() => loadPractice('en'), /doctor\/contact.md: phone/)
+  edit('doctors/dr-aysharja/en/profile.md', data => { data.qualifications = 'not a list' })
+  assert.throws(() => loadDoctorDetails('en'), /doctors\/dr-aysharja\/en\/profile.md: qualifications/)
+  edit('doctors/dr-aysharja/contact.md', data => { data.phone = 12345 })
+  assert.throws(() => loadPractice('en'), /doctors\/dr-aysharja\/contact.md: phone/)
 }))
 
 test('feedback records stay separate from page copy and feed both displays', () => fixture(edit => {
-  edit('doctor/en/reviews.md', data => {
+  edit('doctors/dr-aysharja/en/reviews.md', data => {
     data.featuredQuote = 'A selected quotation.'
     data.featuredAuthor = 'Patient A'
     data.reviews = [{ name: 'Patient A', rating: 5, date: 'September 2026', service: 'Consultation', review: 'A selected quotation.', status: 'approved' }]
@@ -110,13 +110,13 @@ test('feedback records stay separate from page copy and feed both displays', () 
 }))
 
 test('another speciality and online-only booking are configured entirely through content', () => fixture(edit => {
-  edit('settings/site.md', data => {
+  edit('doctors/dr-aysharja/site.md', data => {
     data.defaultLanguage = 'en'
     data.speciality = 'cardiology'
-    data.branding = { shortName: 'Heart Clinic', monogram: 'HC', icon: '/icon.svg' }
-    delete data.websiteInquiry
+    data.branding = { shortName: 'Heart Clinic', icon: '/icon.svg' }
+    data.showWebsiteInquiry = false
   })
-  edit('doctor/en/profile.md', data => {
+  edit('doctors/dr-aysharja/en/profile.md', data => {
     data.firstName = 'Alex'
     data.middleName = ''
     data.lastName = 'Morgan'
@@ -126,7 +126,7 @@ test('another speciality and online-only booking are configured entirely through
     data.bio = 'Meet {{doctorName}}.'
     data.affiliation = 'Example Hospital'
   })
-  edit('doctor/contact.md', data => {
+  edit('doctors/dr-aysharja/contact.md', data => {
     data.phone = ''
     data.bookingPhone = ''
     data.bookingUrl = 'https://example.com/appointments'
@@ -135,8 +135,49 @@ test('another speciality and online-only booking are configured entirely through
   assert.equal((data.profile as any).doctorName, 'Dr. Alex Morgan')
   assert.equal(data.site.speciality, 'cardiology')
   assert.equal(data.site.defaultLanguage, 'en')
-  assert.equal(data.site.branding?.monogram, 'HC')
+  assert.equal(data.site.branding?.shortName, 'Heart Clinic')
   assert.equal(data.site.appointment?.url, 'https://example.com/appointments')
   assert.equal(data.site.appointment?.phone, '')
   assert.equal(data.resources.settings, null)
+}))
+
+test('a second doctor reuses shared wording and speciality services, and overrides only what differs', () => fixture(edit => {
+  const doctors = path.join(process.cwd(), 'contents/doctors')
+  fs.mkdirSync(path.join(doctors, 'dr-second/en/services'), { recursive: true })
+  for (const file of ['site.md', 'contact.md', 'en/profile.md', 'en/chamber.md']) {
+    fs.copyFileSync(path.join(doctors, 'dr-aysharja', file), path.join(doctors, 'dr-second', file))
+  }
+  edit('doctors/dr-second/site.md', data => { data.defaultLanguage = 'en' })
+  edit('doctors/dr-second/en/profile.md', data => { data.firstName = 'Second' })
+  fs.writeFileSync(path.join(doctors, 'dr-second/en/home.md'), '---\nheroDescription: My own words.\n---\n')
+  fs.writeFileSync(path.join(doctors, 'dr-second/en/services/fracture-care.md'), '---\ntitle: Fracture clinic\n---\n')
+  fs.writeFileSync(path.join(doctors, 'dr-second/en/services/rehabilitation.md'), '---\nvisible: false\n---\n')
+
+  const original = loadDoctorContent('en')
+  process.env.DOCTOR = 'dr-second'
+  try {
+    const second = loadDoctorContent('en')
+    assert.match((second.home as any).doctorName, /Second/)
+    assert.equal((second.home as any).heroDescription, 'My own words.')
+    assert.equal((second.home as any).introText, (original.home as any).introText)
+    assert.equal(second.servicesList.length, original.servicesList.length - 1)
+    const fracture = second.servicesList.find(service => service.id === 'fracture-care')!
+    assert.equal(fracture.title, 'Fracture clinic')
+    assert.equal(fracture.bodyPoint, 'wrist')
+    assert.ok(fracture.content.trim())
+    assert.equal(second.site.profileImage, '/doctor-placeholder.svg')
+    assert.equal(second.awards, null)
+    assert.deepEqual(listContentLanguages(), ['en'])
+  } finally {
+    delete process.env.DOCTOR
+  }
+}))
+
+test('an unknown doctor, visiting day or body part is rejected with a clear message', () => fixture(edit => {
+  process.env.DOCTOR = 'nobody'
+  try { assert.throws(() => loadDoctorContent('en'), /Unknown doctor "nobody"/) } finally { delete process.env.DOCTOR }
+  edit('specialities/orthopaedic/en/services/fracture-care.md', data => { data.bodyPoint = 'tail' })
+  assert.throws(() => loadDoctorServices('en'), /fracture-care.*bodyPoint/)
+  edit('doctors/dr-aysharja/contact.md', data => { data.visitingDays = ['Monday'] })
+  assert.throws(() => loadPractice('en'), /visitingDays/)
 }))

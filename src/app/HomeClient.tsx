@@ -1,153 +1,87 @@
 'use client'
 
-import { BASE_PATH } from '@/lib/site/deployment'
-
 import Link from 'next/link'
-import {useEffect, useState} from 'react'
+import CallButton from '@/components/CallButton'
+import DayStrip from '@/components/DayStrip'
+import DoctorPhoto from '@/components/DoctorPhoto'
+import ProblemFinder from '@/components/home/ProblemFinder'
 import { useContentLanguage } from '@/components/ContentLanguageProvider'
-import { useDoctorContent } from '@/hooks/useDoctorContent'
-
-import type { DoctorContent } from '@/lib/types'
-import { ArrowIcon, PhoneIcon } from '@/components/Icons'
+import { useSpeciality } from '@/components/SpecialityProvider'
+import { useUiLang } from '@/components/UiLanguageProvider'
 import { list, text } from '@/lib/content/helpers'
+import { normalizePhone } from '@/lib/doctor/appointments'
+import type { DoctorContent, ProfileContent } from '@/lib/types'
 
-type SectionLabelProps = { children: React.ReactNode }
+type VisitStep = { title: string; text: string }
 
-interface HomeClientProps {
-    doctorContent: DoctorContent
-}
+export default function HomeClient({ doctorContent }: { doctorContent: DoctorContent }) {
+  const { content: selected, lang } = useContentLanguage()
+  const { t } = useUiLang()
+  const { configuration } = useSpeciality()
+  const content = selected ?? doctorContent
+  const home = (content.home ?? {}) as Record<string, unknown>
+  const profile = content.profile as unknown as ProfileContent | null
+  const chamber = content.appointment?.chambers?.[0]
+  const whatsapp = normalizePhone(content.site.contact?.whatsapp)?.replace('+', '')
+  const doctorName = text(home, 'doctorName')
+  const credentials = list(home, 'credentialItems').join(', ')
+  // The finder follows the doctor's own speciality, never the visitor's color choice.
+  const mode = configuration.specialities[configuration.defaultSpeciality].problemFinder
+  const steps = (Array.isArray(home.visitSteps) ? home.visitSteps as VisitStep[] : []).filter(step => step.title)
+  const number = new Intl.NumberFormat(lang)
+  const facts = [
+    [t.nav.qualifications, credentials],
+    [t.doctor.workplace, profile?.affiliation],
+    [t.doctor.speciality, profile?.specializationTags?.join(', ') || text(home, 'specialization')],
+    [t.doctor.languagesSpoken, profile?.languages?.join(', ')],
+  ].filter(([, value]) => value)
 
-function SectionLabel({children}: SectionLabelProps) {
-    return <p
-        className="mb-4 text-xs font-semibold uppercase tracking-[0.22em] text-teal-700 dark:text-teal-300">{children}</p>
-}
+  return <>
+    <section className="hero" aria-labelledby="hero-title">
+      <div className="hero-copy">
+        <h1 id="hero-title">{doctorName}</h1>
+        <p className="hero-role">{[profile?.designation, credentials].filter(Boolean).join(', ')}</p>
+        {profile?.affiliation && <p>{profile.affiliation}</p>}
+        <p className="hero-text">{text(home, 'heroDescription')}</p>
+        <div className="hero-actions">
+          <CallButton label={text(home, 'callToBook')} />
+          {whatsapp && <a className="link" href={`https://wa.me/${whatsapp}`}>{text(home, 'whatsappCta')}</a>}
+        </div>
+      </div>
+      <div className="hero-photo"><DoctorPhoto alt={doctorName} /></div>
+    </section>
 
-export default function HomeClient({doctorContent: initialContent}: HomeClientProps) {
-    const [visible, setVisible] = useState(false)
-    const {lang} = useContentLanguage()
-    const {content: fetchedContent} = useDoctorContent(lang)
-    const home = (fetchedContent?.home ?? initialContent.home ?? {}) as Record<string, unknown>
-    const phone = text(home, 'phone', fetchedContent?.site.appointment?.phone || '')
-    const phoneHref = phone ? `tel:${phone}` : '/appointment/'
-    const doctorName = text(home, 'doctorName')
-    const services = list(home, 'services')
-    const credentials = list(home, 'credentialItems')
-    const profileImage = fetchedContent?.site.profileImage
+    {chamber && <section className="band" aria-label={t.doctor.visitDetails}>
+      <div className="wrap band-grid">
+        <DayStrip days={content.site.visitingDays} />
+        <p><strong>{chamber.visitingDays}</strong>{chamber.visitingHours}</p>
+        <p><strong>{chamber.name}</strong>{chamber.address}</p>
+      </div>
+    </section>}
 
-    useEffect(() => {
-        const frame = requestAnimationFrame(() => setVisible(true))
-        return () => cancelAnimationFrame(frame)
-    }, [])
+    <ProblemFinder home={home} services={content.servicesList} mode={mode} />
 
-    return <div className="homepage" data-visible={visible}>
-        <main>
-            <section className="hero-section" aria-labelledby="hero-title">
-                <div className="hero-copy reveal"><p className="eyebrow">{text(home, 'heroEyebrow')}</p><h1
-                    id="hero-title">{text(home, 'heroTitle')}</h1>
-                    <p className="hero-name">{doctorName}</p>
-                    <p className="hero-role">{[text(home, 'credentials'), text(home, 'specialization')].filter(Boolean).join(' · ')}</p>
-                    <p className="hero-description">{text(home, 'heroDescription')}</p>
-                    <Link href={phoneHref}
-                       className="button button-primary"><PhoneIcon/> {text(home, 'callToBook')}
-                    </Link>
-                    <p className="hero-note">{[text(home, 'appointmentNote'), text(home, 'consultationHours')].filter(Boolean).join(' · ')}</p>
-                </div>
-                <div className="hero-portrait reveal reveal-delay">
-                    <div className="portrait-frame">
-                      {profileImage && <img src={`${BASE_PATH}${profileImage}`} alt={doctorName}/>}
-                    </div>
-                    {text(home, 'availability') && <div className="portrait-caption"><span className="status-dot"/> {text(home, 'availability')}
-                        <small>{text(home, 'availabilityNote')}</small>
-                    </div>}
-                </div>
-            </section>
+    <section className="section section-tint" aria-labelledby="intro-title">
+      <div className="wrap two-col">
+        <div>
+          <h2 id="intro-title">{text(home, 'introTitle')}</h2>
+          <p className="section-intro mt-4 mb-5">{text(home, 'introText')}</p>
+          <Link href="/profile/" className="link">{text(home, 'learnMore')}</Link>
+        </div>
+        <dl className="facts">{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      </div>
+    </section>
 
-            <section className="intro-section content-section reveal" aria-labelledby="intro-title">
-                <div>
-                    <SectionLabel>{text(home, 'introLabel')}</SectionLabel>
-                    <h2 id="intro-title">{text(home, 'introTitle')}</h2>
-                </div>
-                <div className="intro-text">
-                    <p>{text(home, 'introText')}</p>
-                    <Link href="/profile"
-                          className="text-link">{text(home, 'learnMore')}
-                        <ArrowIcon/>
-                    </Link>
-                </div>
-            </section>
+    {text(home, 'testimonial') && <section className="section wrap quote">
+      <blockquote>“{text(home, 'testimonial')}”</blockquote>
+      <cite>{text(home, 'testimonialAuthor')}</cite>
+    </section>}
 
-            {services.length > 0 && <section className="services-section content-section reveal" aria-labelledby="services-title">
-                <div className="section-heading">
-                    <div>
-                        <SectionLabel>{text(home, 'servicesLabel')}</SectionLabel>
-                        <h2 id="services-title">{text(home, 'servicesTitle')}</h2>
-                    </div>
-                    <Link href="/services" className="text-link desktop-link">{text(home, 'viewServices')} <ArrowIcon/></Link>
-                </div>
-                <div className="service-grid">{services.map((service, index) =>
-                    <Link href="/services"
-                          className="service-item"
-                          key={service}>
-                      <span
-                          className="service-number">0{index + 1}</span>
-                        <h3>{service}</h3>
-                        <span className="service-arrow"
-                              aria-hidden="true">&#8599;</span></Link>)}
-                </div>
-                <Link href="/services" className="text-link mobile-link">{text(home, 'viewServices')}
-                    <ArrowIcon/>
-                </Link>
-            </section>}
-
-            {text(home, 'chamberName') && <section className="visit-section content-section reveal" aria-labelledby="visit-title">
-                <div className="visit-card">
-                    <div>
-                        <SectionLabel>{text(home, 'chamberLabel')}</SectionLabel>
-                        <h2 id="visit-title">{text(home, 'chamberTitle')}</h2>
-                    </div>
-                    <div className="visit-details">
-                        <div>
-                          <span
-                              className="detail-label">{text(home, 'chamberLabel')}</span>
-                            <strong>{text(home, 'chamberName')}</strong>
-                        </div>
-                        <div>
-                          <span
-                              className="detail-label">{text(home, 'addressLabel', 'Address')}</span>
-                            <strong>{text(home, 'chamberAddress')}</strong>
-                        </div>
-                        <div>
-                          <span
-                              className="detail-label">{text(home, 'availabilityLabel')}</span>
-                            <strong>{text(home, 'consultationDays')}</strong>
-                        </div>
-                        <Link href={phoneHref} className="button button-light"><PhoneIcon/> {text(home, 'callToBook')}</Link>
-                    </div>
-                </div>
-            </section>}
-
-            {credentials.length > 0 && <section className="credentials-section content-section reveal" aria-labelledby="credentials-title">
-                <SectionLabel>{text(home, 'credentialsLabel')}</SectionLabel>
-                <h2 id="credentials-title"
-                    className="sr-only">{text(home, 'credentialsLabel')}</h2>
-                <div className="credential-list">{credentials.map(credential =>
-                    <span key={credential}>{credential}</span>)}
-                </div>
-            </section>}
-            {text(home, 'testimonial') && <section className="quote-section reveal"
-                     aria-label={text(home, 'testimonialLabel', 'Patient testimonial')}>
-                <blockquote>“{text(home, 'testimonial')}”</blockquote>
-                <cite>{text(home, 'testimonialAuthor')}</cite>
-            </section>}
-            <section className="final-cta reveal" aria-labelledby="cta-title">
-                <div>
-                    <SectionLabel>{text(home, 'ctaLabel')}</SectionLabel>
-                    <h2 id="cta-title">{text(home, 'ctaTitle')}</h2>
-                </div>
-                <Link href={phoneHref}
-                   className="cta-phone">{phone}<span><PhoneIcon/> {text(home, 'callToBook')}</span>
-                </Link>
-            </section>
-        </main>
-    </div>
+    {steps.length > 0 && <section className="section wrap" aria-labelledby="visit-title">
+      <h2 id="visit-title">{text(home, 'visitTitle')}</h2>
+      <ol className="steps">{steps.map((step, index) => <li key={step.title}>
+        <strong>{number.format(index + 1)}. {step.title}</strong>{step.text}
+      </li>)}</ol>
+    </section>}
+  </>
 }

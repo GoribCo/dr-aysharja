@@ -3,36 +3,27 @@
 import Link from 'next/link'
 import ResourcePageLayout from './layouts/ResourcePageLayout'
 import { useUiLang } from './UiLanguageProvider'
-
 import { useContentLanguage } from './ContentLanguageProvider'
-import { navigation } from '@/lib/navigation/routes'
-
+import { navigation, navigationLabel } from '@/lib/navigation/routes'
 import type { ResourcePage as ResourcePageKind } from '@/lib/types'
 
-type ResourcePageProps = { page: ResourcePageKind }
-
-export default function ResourcePage({ page }: ResourcePageProps) {
+export default function ResourcePage({ page }: { page: ResourcePageKind }) {
   const { t } = useUiLang()
   const { content: doctorContent } = useContentLanguage()
   const content = doctorContent?.resources[page]
-  if (!content) return <ResourcePageLayout title={t.nav[page]} intro={t.common.unavailable}>
-    <p className="text-sm text-slate-600 dark:text-slate-300">{t.common.unavailable}</p>
-  </ResourcePageLayout>
-  const linkLabel = (href: string) => {
-    const item = navigation.primary.flatMap(item => item.children ?? [item]).find(item => item.path === href)
-    return item ? t.nav[item.label.toLowerCase() as keyof typeof t.nav] : t.nav.contact
+  if (!content) return <ResourcePageLayout title={t.nav[page]} intro=""><p>{t.common.unavailable}</p></ResourcePageLayout>
+
+  const link = (href?: string) => {
+    const item = navigation.primary.flatMap(entry => entry.children ?? [entry]).find(entry => entry.path === href)
+    return href && <p className="mt-3"><Link className="link" href={href}>{item ? navigationLabel(item, t) : t.nav.contact}</Link></p>
   }
   return <ResourcePageLayout title={t.nav[page]} intro={content.intro}>
-    <div className="space-y-4">
-      {content.sections.map(section => {
-        const body = <>
-          <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{section.body}</p>
-          {section.href && <Link className="mt-4 inline-block rounded font-semibold text-teal-700 underline underline-offset-4 dark:text-teal-300" href={section.href}>{linkLabel(section.href)} <span aria-hidden="true">→</span></Link>}
-        </>
-        return page === 'faq'
-          ? <details key={section.title} className="border-b border-slate-100 pb-4 last:border-0 last:pb-0 dark:border-slate-700"><summary className="cursor-pointer font-semibold text-slate-900 dark:text-white">{section.title}</summary>{body}</details>
-          : <section key={section.title} className="border-b border-slate-100 pb-4 last:border-0 last:pb-0 dark:border-slate-700"><h3 className="text-sm font-semibold text-slate-900 dark:text-white">{section.title}</h3>{body}</section>
-      })}
-    </div>
+    {page === 'faq'
+      ? <div className="max-w-3xl">{content.sections.map(section => <details key={section.title} className="answer">
+          <summary>{section.title}</summary><div><p>{section.body}</p>{link(section.href)}</div>
+        </details>)}</div>
+      : <div className="rows">{content.sections.map(section => <section key={section.title}>
+          <h2>{section.title}</h2><div className="copy"><p>{section.body}</p>{link(section.href)}</div>
+        </section>)}</div>}
   </ResourcePageLayout>
 }

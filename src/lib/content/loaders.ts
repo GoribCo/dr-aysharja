@@ -1,33 +1,29 @@
-import type { ContentLanguage, DoctorSection, DoctorService, SiteSettings, DoctorContent, DoctorContentByLanguage, DoctorNameParts, ResourcePage, ResourceContent, SettingsPageContent } from '../types'
+import type { BodyPoint, ContentLanguage, DoctorSection, DoctorService, SiteSettings, DoctorContent, DoctorContentByLanguage, DoctorNameParts, ResourcePage, ResourceContent, SettingsPageContent } from '../types'
 
 import { resolveContentTemplates } from './templates'
-import fs from 'fs'
-import path from 'path'
-import matter from 'gray-matter'
 import { formatDoctorName, createDoctorNameVariables } from '../doctor/name'
 import { parseChambers } from '../doctor/chambers'
 import { getDefaultLanguage, loadSiteConfiguration } from '../site/config'
 import { RESOURCE_PAGES } from './resources'
-import { loadDoctorDetails, loadPractice, loadPatientFeedback, readEditableFile } from './editable'
-
+import { loadDoctorDetails, loadPractice, loadPatientFeedback } from './editable'
+import { contentPath, doctorFile, findDoctorPhoto, loadPageLayers, loadServiceLayers, readMarkdown } from './sources'
+import fs from 'node:fs'
 
 // Cache for loaded content to avoid repeated disk reads
 const contentCache = new Map<string, any>()
 
-function getContentDir(lang: ContentLanguage = getDefaultLanguage()): string {
-  return path.join(process.cwd(), 'content', 'pages', lang)
-}
+const BODY_POINTS: BodyPoint[] = ['shoulder', 'spine', 'wrist', 'hip', 'knee', 'ankle']
 
 export function loadSiteSettings(): SiteSettings {
   const cacheKey = 'site_settings'
   if (process.env.NODE_ENV === 'production' && contentCache.has(cacheKey)) return contentCache.get(cacheKey)
   const data = loadSiteConfiguration()
   const practice = loadPractice(getDefaultLanguage())
-  const shared = readEditableFile('doctor/photo.md')
-  if (typeof shared.profileImage !== 'string') throw new Error('doctor/photo.md: profileImage must be text.')
+  const photo = findDoctorPhoto()
   const settings: SiteSettings = {
     ...data,
-    profileImage: shared.profileImage,
+    profileImage: photo ? `/media/${photo.name}` : '/doctor-placeholder.svg',
+    visitingDays: practice.visitingDays,
     appointment: { phone: practice.bookingPhone, url: practice.bookingUrl },
     contact: { phone: practice.phone, email: practice.email, whatsapp: practice.whatsapp,
       latitude: practice.latitude, longitude: practice.longitude },
@@ -51,20 +47,16 @@ export function loadDoctorName(lang: ContentLanguage = getDefaultLanguage()): st
 }
 
 export function loadContentSection(filename: string, lang: ContentLanguage = getDefaultLanguage()): DoctorSection | null {
-  const contentDir = getContentDir(lang)
   const cacheKey = `${lang}:${filename}`
 
   if (process.env.NODE_ENV === 'production' && contentCache.has(cacheKey)) {
     return contentCache.get(cacheKey)
   }
 
-  const filePath = ['experience.md', 'awards.md', 'memberships.md', 'publications.md'].includes(filename)
-    ? path.join(process.cwd(), 'content', 'doctor', lang, filename)
-    : path.join(contentDir, filename)
-  if (!fs.existsSync(filePath)) return null
-
-  const raw = fs.readFileSync(filePath, 'utf-8')
-  const { data, content } = matter(raw)
+  // The doctor's own profile.md holds facts, not page wording, so only the shared page is read here.
+  const page = filename === 'profile.md' ? readMarkdown(`shared/${lang}/profile.md`) : loadPageLayers(lang, filename)
+  if (!page) return null
+  const { data, body: content } = page
   const doctor = loadDoctorDetails(lang)
   const practice = loadPractice(lang)
   const chamber = practice.chamber
@@ -73,7 +65,7 @@ export function loadContentSection(filename: string, lang: ContentLanguage = get
     ...createDoctorNameVariables(loadDoctorIdentity(lang)),
     doctorRole: doctor.role, doctorAffiliation: doctor.affiliation,
     chamberName: chamber.name, chamberAddress: chamber.address,
-    consultationDays: [chamber.visitingDays, chamber.visitingHours].filter(Boolean).join(' · '),
+    consultationDays: [chamber.visitingDays, chamber.visitingHours].filter(Boolean).join(', '),
     qualificationsList: doctor.qualifications.map(value => `- **${value}**`).join('\n'),
     languagesList: doctor.languages.map(value => `- ${value}`).join('\n'),
     servicesList: services.map(value => `- ${value.title}`).join('\n'),
@@ -87,9 +79,8 @@ export function loadContentSection(filename: string, lang: ContentLanguage = get
       credentialItems: doctor.qualifications.map(value => value.replace(/\*\*/g, '')),
       specialization: doctor.specialization,
       chamberName: chamber.name, chamberAddress: chamber.address,
-      consultationHours: chamber.visitingHours, consultationDays: templateVars.consultationDays,
-      availability: practice.availability, availabilityNote: practice.availabilityNote,
-      services: services.slice(0, 6).map(service => service.title),
+      consultationDays: templateVars.consultationDays,
+      services: services.map(service => service.title),
       testimonial: feedback.featuredQuote, testimonialAuthor: feedback.featuredAuthor,
     }
   }
@@ -125,15 +116,10 @@ export function loadDoctorServices(lang: ContentLanguage = getDefaultLanguage())
     return contentCache.get(cacheKey)
   }
 
-  const servicesDir = path.join(process.cwd(), 'content', 'doctor', lang, 'services')
-  if (!fs.existsSync(servicesDir)) return []
-
-  const files = fs.readdirSync(servicesDir).filter(f => f.endsWith('.md'))
-  const services = files.map(filename => {
-    const filePath = path.join(servicesDir, filename)
-    const raw = fs.readFileSync(filePath, 'utf-8')
-    const { data, content } = matter(raw)
-    
+  const services = loadServiceLayers(lang).map(({ id, data, body: content }) => {
+    if (data.bodyPoint !== undefined && !BODY_POINTS.includes(data.bodyPoint as BodyPoint)) {
+      throw new Error(`Service ${id} (${lang}): bodyPoint must be one of ${BODY_POINTS.join(', ')}.`)
+    }
     // If the content includes "TODO", we hide the service.
     const isVisible = data.visible !== false && !content.includes('TODO');
 
@@ -141,12 +127,12 @@ export function loadDoctorServices(lang: ContentLanguage = getDefaultLanguage())
     const finalContent = resolveContentTemplates(content, templateVars)
     
     return {
-      id: filename.replace('.md', ''),
+      id,
       order: typeof data.order === 'number' ? data.order : 100,
       title: resolveContentTemplates((data.title as string) || '', templateVars),
       shortDescription: resolveContentTemplates((data.shortDescription as string) || '', templateVars),
-      icon: (data.icon as string) || undefined,
-      image: (data.image as string) || undefined,
+      problem: typeof data.problem === 'string' ? data.problem : undefined,
+      bodyPoint: data.bodyPoint as BodyPoint | undefined,
       content: finalContent,
       isVisible
     }
@@ -174,7 +160,7 @@ export function loadSettingsPageContent(): SettingsPageContent | null {
   const { heading, description, emailLabel, phoneLabel, phoneHref } = data
   if (typeof data.emailAddress !== 'string' || typeof data.emailSubject !== 'string' ||
     typeof data.emailBody !== 'string') return null
-  // Shared English copy stays readable in settings/site.md; encode only the generated link.
+  // Shared English copy stays readable in settings.md; encode only the generated link.
   const emailHref = `mailto:${data.emailAddress}?subject=${encodeURIComponent(data.emailSubject)}&body=${encodeURIComponent(data.emailBody)}`
   if (typeof heading !== 'string' || typeof description !== 'string' ||
     typeof emailLabel !== 'string' || typeof emailHref !== 'string' ||
@@ -207,31 +193,15 @@ export function loadDoctorContent(lang: ContentLanguage = getDefaultLanguage()):
 /** Load every configured translation during the static build. */
 export function loadDoctorContentByLanguage(): DoctorContentByLanguage {
   const languages = listContentLanguages()
-  if (!languages.includes(getDefaultLanguage())) throw new Error('settings/site.md: defaultLanguage needs a complete doctor profile and page content folder.')
+  if (!languages.includes(getDefaultLanguage())) throw new Error(`${doctorFile('site.md')}: defaultLanguage needs a profile.md in that language, and shared page wording.`)
   return Object.fromEntries(
     languages.map(lang => [lang, loadDoctorContent(lang)]),
   ) as DoctorContentByLanguage
 }
 
-// Helper to check if a language's content directory exists
-export function hasContentLanguageDirectory(lang: ContentLanguage): boolean {
-  return fs.existsSync(getContentDir(lang))
-}
-
-// Get available content languages
+/** A language is enabled when both the shared wording and the doctor's profile exist. */
 export function listContentLanguages(): ContentLanguage[] {
-  const contentRoot = path.join(process.cwd(), 'content', 'pages')
-  if (!fs.existsSync(contentRoot)) return [getDefaultLanguage()]
-  
-  const dirs = fs.readdirSync(contentRoot)
-    .filter(dir => {
-      const fullPath = path.join(contentRoot, dir)
-      // Resource-only translations do not enable an incomplete profile language.
-      return fs.statSync(fullPath).isDirectory() && ['bn', 'hi', 'en'].includes(dir) &&
-        fs.existsSync(path.join(fullPath, 'profile.md')) &&
-        fs.existsSync(path.join(process.cwd(), 'content', 'doctor', dir, 'profile.md'))
-    }) as ContentLanguage[]
-
-  const available = ['bn', 'en', 'hi'].filter(lang => dirs.includes(lang as ContentLanguage)) as ContentLanguage[]
+  const available = (['bn', 'en', 'hi'] as ContentLanguage[]).filter(lang =>
+    fs.existsSync(contentPath(`shared/${lang}/profile.md`)) && fs.existsSync(contentPath(doctorFile(`${lang}/profile.md`))))
   return available.length > 0 ? available : [getDefaultLanguage()]
 }

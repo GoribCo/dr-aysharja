@@ -4,7 +4,7 @@ A multilingual doctor profile website built with Next.js, React and Tailwind CSS
 
 ## Reuse for another doctor
 
-Run `npm run create:doctor -- ../new-doctor --name "Dr. Alex Morgan" --speciality cardiology` to create a separate, clean starter. See [the new-doctor setup guide](docs/new-doctor.md) for content, languages, branding, booking and deployment.
+All doctors share this project. `npm run create:doctor -- dr-morgan --name "Dr. Alex Morgan" --speciality dental` adds a small content folder, and `DOCTOR=dr-morgan ./run.sh` previews it. See [the new-doctor guide](docs/new-doctor.md).
 
 ## Development
 
@@ -21,7 +21,6 @@ Or run `./run.sh` to install dependencies when needed and start on port 3010. Us
 src/
   app/                 Pages and page-specific client components
   components/          Shared UI, navigation and preference providers
-  hooks/               Client access to loaded doctor content
   lib/
     appearance/        Speciality themes and labels
     content/           Markdown loaders and templates
@@ -30,15 +29,12 @@ src/
     navigation/        Menu definitions and route matching
     site/              Deployment URL and base path
     types.ts           Shared application types
-content/
-  README.md            Start here: doctor-friendly editing guide
-  doctor/              Routine updates by doctors and practice staff
-    contact.md         Shared phone, email and booking details
-    photo.md           Portrait path
-    en/, bn/           Profile, chamber, career, services and reviews
-  pages/               Website headings, instructions and resource wording
-    en/, bn/, hi/      Language-specific page files
-  settings/            Site configuration and appearance for the maintainer
+contents/
+  README.md            Start here: editing guide
+  settings.md          Default doctor and website maker
+  shared/              Wording used by every doctor
+  specialities/        Services, wording and colors per speciality
+  doctors/             One folder per doctor: details, photo, records
 public/                Static assets and service worker
 ```
 
@@ -46,17 +42,17 @@ See [the library guide](src/lib/README.md) for module boundaries and function na
 
 ## Editing content
 
-Start with [the content editing guide](content/README.md). Edit `content/doctor/contact.md` for shared contact details and `content/doctor/{language}/chamber.md` for chamber details, `content/doctor/{language}/profile.md` for personal information, and `content/doctor/{language}/reviews.md` for feedback. Localized page files contain page wording; service files are the source for Services and the homepage service list. Technical settings and the developer inquiry remain in `content/settings/site.md`.
+Start with [the content editing guide](contents/README.md). Values are read from `shared`, then the speciality, then the doctor; the last one wins.
 
-[The content audit](content/CONTENT-AUDIT.md) lists existing placeholders and facts that need confirmation.
+[The content audit](docs/content-audit.md) lists existing placeholders and facts that need confirmation.
 
-The language selector enables languages with both a profile page file and a doctor details file. Hindi resource files alone do not enable Hindi across the website. Interface labels live in `src/lib/i18n/translations.ts`.
+The language selector enables languages with both `profile.md` and `chamber.md` in the doctor's folder. Hindi resource files alone do not enable Hindi across the website. Interface labels live in `src/lib/i18n/translations.ts`.
 
 Rebuild after changing content to update the static export.
 
 ## Deployment
 
-Set `NEXT_PUBLIC_SITE_URL` to the full public website URL and `NEXT_PUBLIC_BASE_PATH` to the deployment subdirectory (or leave it empty for a domain root). The public URL defaults to `content/settings/site.md`; the base path is also read by `next.config.ts`.
+Set `NEXT_PUBLIC_SITE_URL` to the full public website URL and `NEXT_PUBLIC_BASE_PATH` to the deployment subdirectory (or leave it empty for a domain root). The public URL defaults to `url` in the doctor's `site.md`; the base path is also read by `next.config.ts`.
 
 ```bash
 npm run build

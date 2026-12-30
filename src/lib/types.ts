@@ -10,18 +10,17 @@ export interface ContentLanguageContextValue {
 export type FontSize = 'small' | 'medium' | 'large'
 
 export interface SpecialityConfiguration {
-  themes: Record<Exclude<Speciality, null>, SpecialityTheme>
-  neutralTheme: SpecialityTheme
-  defaultSpeciality?: Speciality
-  primaryColor?: string
-  labels: Record<UiLang, Record<Exclude<Speciality, null>, string>>
+  specialities: Record<string, SpecialityTheme>
+  defaultSpeciality: string
+  /** Optional per-doctor colors from site.md. */
+  override?: { brand?: string; accent?: string }
 }
 
 export interface SpecialityContextValue {
   configuration: SpecialityConfiguration
-  speciality: Speciality
+  speciality: string
   theme: SpecialityTheme
-  setSpeciality: (speciality: Speciality) => void
+  setSpeciality: (speciality: string) => void
 }
 
 
@@ -41,21 +40,6 @@ export interface UiLangContextValue {
   lang: UiLang
   t: Translations
   setLang: (lang: UiLang) => void
-}
-
-export type AppointmentContent = {
-  title?: string
-  description?: string
-  content: string
-  isVisible: boolean
-  chambers?: Chamber[]
-}
-
-export type ContactContent = {
-  description?: string
-  content: string
-  isVisible: boolean
-  chambers?: Chamber[]
 }
 
 export interface ProfileContent {
@@ -81,30 +65,18 @@ export type PatientReview = {
   status: string
 }
 
-export type Speciality =
-  | 'medicine'
-  | 'dental'
-  | 'orthopaedic'
-  | 'gynaecology'
-  | 'cardiology'
-  | 'ent'
-  | 'ophthalmology'
-  | 'surgery'
-  | 'other'
-  | null
-
+/** One folder in contents/specialities/. Adding a folder adds a speciality; no code changes. */
 export interface SpecialityTheme {
-  primary: string
-  secondary: string
+  brand: string
   accent: string
-  gradient: {
-    from: string
-    to: string
-  }
   icon: string
-  label: string
-  description: string
+  problemFinder: 'body-map' | 'list'
+  labels: Record<UiLang, string>
 }
+
+export type Weekday = 'sat' | 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri'
+
+export type BodyPoint = 'shoulder' | 'spine' | 'wrist' | 'hip' | 'knee' | 'ankle'
 
 export type ResourcePage = 'privacy' | 'terms' | 'faq' | 'help'
 
@@ -134,8 +106,9 @@ export interface DoctorService {
   order?: number;
   title: string;
   shortDescription: string;
-  icon?: string;
-  image?: string;
+  /** Plain-language problem or body part, shown in the homepage finder. */
+  problem?: string;
+  bodyPoint?: BodyPoint;
   content: string;
   isVisible: boolean;
 }
@@ -154,15 +127,19 @@ export interface WebsiteInquiryContent {
 export interface SiteSettings {
   url?: string
   defaultLanguage?: ContentLanguage
-  speciality?: Speciality
+  speciality?: string
+  repository?: string
+  maker?: { name: string; url: string }
+  photoPosition?: string
+  visitingDays?: Weekday[]
   websiteInquiry?: WebsiteInquiryContent
   profileImage?: string
   appointment?: { phone?: string; url?: string }
   contact?: { phone?: string; email?: string; whatsapp?: string; latitude?: number | null; longitude?: number | null }
-  branding?: { shortName?: string; monogram?: string; icon?: string; version?: string }
+  branding?: { shortName?: string; icon?: string }
   seo?: { defaultDescription?: string }
   analytics?: { measurementId?: string }
-  theme?: { colorLight?: string; colorDark?: string; primary?: string }
+  theme?: { brand?: string; accent?: string }
 }
 
 export type DoctorSectionKey = 'profile' | 'qualifications' | 'experience' | 'memberships' | 'awards' | 'publications' | 'services' | 'appointment' | 'review' | 'home' | 'contact'
@@ -256,7 +233,6 @@ export interface Translations {
     languageDesc: string
     speciality: string
     specialityDesc: string
-    specialityNone: string
   }
   common: {
     home: string
@@ -295,6 +271,15 @@ export interface Translations {
     readyToSchedule: string
     readyToScheduleText: string
     bookByPhone: string
+    workplace: string
+    speciality: string
+    call: string
+    email: string
+    map: string
+    mapMissing: string
+    openMap: string
+    discussHeading: string
+    days: Record<Weekday, string>
   }
   notes: {
     title: string

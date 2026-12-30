@@ -2,21 +2,19 @@ import { BASE_PATH } from '@/lib/site/deployment'
 import { getDefaultLanguage, getSiteUrl } from '@/lib/site/config'
 import type { Metadata, Viewport } from 'next'
 import type { CSSProperties } from 'react'
-import { Inter } from 'next/font/google'
+import { Anek_Bangla } from 'next/font/google'
 import './globals.css'
 import ThemeProvider from '@/components/ThemeProvider'
 import FontSizeProvider from '@/components/FontSizeProvider'
 import UiLanguageProvider from '@/components/UiLanguageProvider'
 import SpecialityProvider from '@/components/SpecialityProvider'
-import { loadSpecialityThemes } from '@/lib/appearance/speciality-themes'
-import { specialityLabels } from '@/lib/i18n/translations'
-import type { Speciality } from '@/lib/types'
+import { loadSpecialities } from '@/lib/appearance/specialities'
 import ContentLanguageProvider from '@/components/ContentLanguageProvider'
-import BottomNav from '@/components/navs/BottomNav'
+import MobileBar from '@/components/navs/MobileBar'
 import ServiceWorkerRegistrar from '@/components/ServiceWorkerRegistrar'
-import StickyAppointmentCTA from '@/components/StickyAppointmentCTA'
+import SiteFooter from '@/components/layouts/SiteFooter'
 import SiteHeader from '@/components/layouts/SiteHeader'
-import { loadDoctorContent, loadDoctorContentByLanguage, loadSiteSettings } from '@/lib/content/loaders'
+import { loadDoctorContentByLanguage, loadSiteSettings } from '@/lib/content/loaders'
 import { loadDoctorName } from '@/lib/content/loaders'
 import Script from 'next/script'
 
@@ -24,9 +22,10 @@ type RootLayoutProps = {
   children: React.ReactNode
 }
 
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
+// One family covers Bengali and Latin, so both languages share the same look.
+const siteFont = Anek_Bangla({
+  subsets: ['bengali', 'latin'],
+  variable: '--font-site',
   display: 'swap',
 })
 
@@ -74,13 +73,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export function generateViewport(): Viewport {
-  const theme = loadSiteSettings().theme
   return {
     width: 'device-width',
     initialScale: 1,
     themeColor: [
-      { media: '(prefers-color-scheme: light)', color: theme?.colorLight ?? '#f9fafb' },
-      { media: '(prefers-color-scheme: dark)', color: theme?.colorDark ?? '#0f172a' },
+      { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+      { media: '(prefers-color-scheme: dark)', color: '#0c1118' },
     ],
   }
 }
@@ -92,16 +90,13 @@ export default function RootLayout({
   const site = loadSiteSettings()
   const defaultLanguage = getDefaultLanguage()
   const gaMeasurementId = site.analytics?.measurementId
-  const appearance = loadSpecialityThemes()
-  const specialityConfiguration = {
-    ...appearance,
-    defaultSpeciality: site.speciality,
-    primaryColor: site.theme?.primary,
-    labels: specialityLabels,
-  }
+  const specialities = loadSpecialities()
+  const defaultSpeciality = site.speciality ?? 'other'
+  const colors = { ...specialities[defaultSpeciality], ...site.theme }
+  const specialityConfiguration = { specialities, defaultSpeciality, override: site.theme }
 
   return (
-    <html lang={defaultLanguage} style={{ '--site-accent': site.theme?.primary || appearance.neutralTheme.primary } as CSSProperties} suppressHydrationWarning>
+    <html lang={defaultLanguage} className={siteFont.variable} style={{ '--site-brand': colors.brand, '--site-accent': colors.accent } as CSSProperties} suppressHydrationWarning>
       <head>
         <link rel="manifest" href={`${BASE_PATH}/manifest.webmanifest`} />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -123,29 +118,17 @@ export default function RootLayout({
           </>
         )}
       </head>
-      <body className={`${inter.variable} font-sans antialiased min-h-dvh`}>
+      <body className="antialiased">
         <ThemeProvider>
           <FontSizeProvider>
           <ContentLanguageProvider contentByLanguage={contentByLanguage} defaultLanguage={defaultLanguage}>
             <SpecialityProvider configuration={specialityConfiguration}>
               <UiLanguageProvider>
                 <ServiceWorkerRegistrar />
-                {/*
-                  max-w-6xl caps the whole layout (sidebar + content) at 1152px.
-                  On desktop: flex row — sticky sidebar on the left, content fills the rest.
-                  On mobile: sidebar is hidden, bottom nav is fixed.
-                */}
-                <div className="max-w-6xl mx-auto min-h-dvh lg:flex lg:items-start">
-                  <BottomNav />
-                  <main className="flex-1 min-w-0 min-h-dvh pb-24 lg:pb-0">
-                    <SiteHeader
-                        initialHome={loadDoctorContent(defaultLanguage).home as Record<string, unknown> | null}
-                        doctorName={loadDoctorName(defaultLanguage)}
-                    />
-                    {children}
-                  </main>
-                  <StickyAppointmentCTA />
-                </div>
+                <SiteHeader />
+                <main>{children}</main>
+                <SiteFooter />
+                <MobileBar />
               </UiLanguageProvider>
             </SpecialityProvider>
           </ContentLanguageProvider>

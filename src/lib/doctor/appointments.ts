@@ -12,6 +12,12 @@ export function normalizePhone(value?: string | null): string | null {
   return /^\+?[0-9]+$/.test(sanitized) ? sanitized : null
 }
 
+/** Bangladeshi mobile numbers in the familiar local form; others as entered. */
+export function formatPhone(phone: string): string {
+  const local = phone.match(/^\+?880(1\d{3})(\d{6})$/)
+  return local ? `0${local[1]}-${local[2]}` : phone
+}
+
 export function normalizeUrl(value?: string | null): string | null {
   if (typeof value !== 'string') return null
 

@@ -15,6 +15,5 @@ export default function PublicationsPage() {
   return <ContentPage 
     sectionKey="publications"
     title="Publications"
-    description="Published research and articles"
   />
 }

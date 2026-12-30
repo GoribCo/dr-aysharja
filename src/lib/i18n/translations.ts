@@ -1,13 +1,4 @@
 import type { UiLang, Translations } from '../types'
-import type { Speciality } from '../types'
-
-export type SpecialityLabels = Record<UiLang, Record<Exclude<Speciality, null>, string>>
-
-export const specialityLabels: SpecialityLabels = {
-  en: { medicine: 'Medicine', dental: 'Dental', orthopaedic: 'Orthopaedic', gynaecology: 'Gynaecology', cardiology: 'Cardiology', ent: 'ENT', ophthalmology: 'Ophthalmology', surgery: 'Surgery', other: 'Other' },
-  bn: { medicine: 'মেডিসিন', dental: 'দন্ত চিকিৎসা', orthopaedic: 'অস্থি ও জয়েন্ট', gynaecology: 'স্ত্রীরোগ', cardiology: 'হৃদরোগ', ent: 'নাক, কান ও গলা', ophthalmology: 'চক্ষু চিকিৎসা', surgery: 'শল্যচিকিৎসা', other: 'অন্যান্য' },
-  hi: { medicine: 'सामान्य चिकित्सा', dental: 'दंत चिकित्सा', orthopaedic: 'हड्डी और जोड़', gynaecology: 'स्त्री रोग', cardiology: 'हृदय रोग', ent: 'नाक, कान और गला', ophthalmology: 'नेत्र चिकित्सा', surgery: 'शल्य चिकित्सा', other: 'अन्य' },
-}
 
 // UI translations for the site shell. Profile and service content lives in Markdown.
 
@@ -58,7 +49,6 @@ const en: Translations = {
     languageDesc: 'Language for the whole site',
     speciality: 'Accent palette',
     specialityDesc: 'Choose display colors. This does not change the doctor’s speciality.',
-    specialityNone: 'Not specified',
   },
   common: {
     home: 'Home',
@@ -97,6 +87,15 @@ const en: Translations = {
     readyToSchedule: 'Ready to schedule?',
     readyToScheduleText: 'Call to book your appointment.',
     bookByPhone: 'Book by phone',
+    workplace: 'Works at',
+    speciality: 'Speciality',
+    call: 'Call',
+    email: 'Email',
+    map: 'Map',
+    mapMissing: 'The map will be added once the location is confirmed.',
+    openMap: 'Open in Google Maps',
+    discussHeading: 'What we can discuss',
+    days: { sat: 'Sat', sun: 'Sun', mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri' },
   },
   notes: {
     title: 'My Notes',
@@ -163,7 +162,6 @@ const bn: Translations = {
     languageDesc: 'পুরো সাইটের ভাষা',
     speciality: 'রঙের ধরন',
     specialityDesc: 'প্রদর্শনের রং বেছে নিন। এতে চিকিৎসকের বিশেষত্ব বদলায় না।',
-    specialityNone: 'নির্দিষ্ট নয়',
   },
   common: {
     home: 'হোম',
@@ -202,6 +200,15 @@ const bn: Translations = {
     readyToSchedule: 'সময় নির্ধারণ করতে চান?',
     readyToScheduleText: 'অ্যাপয়েন্টমেন্টের জন্য ফোন করুন।',
     bookByPhone: 'ফোনে বুক করুন',
+    workplace: 'কর্মস্থল',
+    speciality: 'বিশেষত্ব',
+    call: 'ফোন করুন',
+    email: 'ইমেইল',
+    map: 'মানচিত্র',
+    mapMissing: 'অবস্থান নিশ্চিত হলে মানচিত্র যোগ করা হবে।',
+    openMap: 'গুগল ম্যাপে দেখুন',
+    discussHeading: 'পরামর্শে যা নিয়ে আলোচনা হবে',
+    days: { sat: 'শনি', sun: 'রবি', mon: 'সোম', tue: 'মঙ্গল', wed: 'বুধ', thu: 'বৃহঃ', fri: 'শুক্র' },
   },
   notes: {
     title: 'আমার নোট',
@@ -268,7 +275,6 @@ const hi: Translations = {
     languageDesc: 'पूरी साइट की भाषा',
     speciality: 'रंग शैली',
     specialityDesc: 'डिस्प्ले के रंग चुनें। इससे डॉक्टर की विशेषज्ञता नहीं बदलती।',
-    specialityNone: 'निर्दिष्ट नहीं',
   },
   common: {
     home: 'होम',
@@ -307,6 +313,15 @@ const hi: Translations = {
     readyToSchedule: 'समय तय करना चाहते हैं?',
     readyToScheduleText: 'अपॉइंटमेंट के लिए कॉल करें।',
     bookByPhone: 'फोन से बुक करें',
+    workplace: 'कार्यस्थल',
+    speciality: 'विशेषज्ञता',
+    call: 'कॉल करें',
+    email: 'ईमेल',
+    map: 'मानचित्र',
+    mapMissing: 'स्थान की पुष्टि होने पर मानचित्र जोड़ा जाएगा।',
+    openMap: 'गूगल मैप्स में देखें',
+    discussHeading: 'परामर्श में क्या चर्चा होगी',
+    days: { sat: 'शनि', sun: 'रवि', mon: 'सोम', tue: 'मंगल', wed: 'बुध', thu: 'गुरु', fri: 'शुक्र' },
   },
   notes: {
     title: 'मेरे नोट्स',

@@ -45,6 +45,9 @@ jobs:
           JS
 
       - name: Build
+        env:
+          # Optional repository variable; empty builds defaultDoctor from contents/settings.md.
+          DOCTOR: ${{ vars.DOCTOR }}
         run: npm run build
 
       - name: Upload artifact

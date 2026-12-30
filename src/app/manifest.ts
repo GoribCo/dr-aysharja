@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { loadDoctorIdentity, loadDoctorName, loadSiteSettings } from '@/lib/content/loaders'
 import { formatDoctorShortName } from '@/lib/doctor/name'
+import { loadSpecialities } from '@/lib/appearance/specialities'
 import { getDefaultLanguage } from '@/lib/site/config'
 import { BASE_PATH } from '@/lib/site/deployment'
 
@@ -18,8 +19,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: root,
     scope: root,
     display: 'standalone',
-    background_color: site.theme?.colorLight || '#f7f9f8',
-    theme_color: site.theme?.primary || '#176f73',
+    background_color: '#ffffff',
+    theme_color: site.theme?.brand || loadSpecialities()[site.speciality ?? 'other'].brand,
     icons: [
       { src: `${BASE_PATH}${site.branding?.icon || '/icon.svg'}`, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
       { src: `${BASE_PATH}${site.branding?.icon || '/icon.svg'}`, sizes: '512x512', type: 'image/svg+xml', purpose: 'maskable' },

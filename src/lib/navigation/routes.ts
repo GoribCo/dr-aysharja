@@ -1,4 +1,4 @@
-import type { NavigationItem } from '../types'
+import type { DoctorContent, DoctorSectionKey, NavigationItem, Translations } from '../types'
 
 export const navigation: { primary: NavigationItem[]; authenticatedOnly: NavigationItem[] } = {
   primary: [
@@ -22,11 +22,11 @@ export const navigation: { primary: NavigationItem[]; authenticatedOnly: Navigat
     {
       label: 'Resources', path: '/resources/',
       children: [
+        { label: 'FAQ', path: '/faq/' },
+        { label: 'Help', path: '/help/' },
         { label: 'Privacy', path: '/privacy/' },
         { label: 'Terms', path: '/terms/' },
-        { label: 'FAQ', path: '/faq/' },
         { label: 'Settings', path: '/settings/' },
-        { label: 'Help', path: '/help/' },
       ],
     },
   ],
@@ -38,15 +38,36 @@ export function isNavigationItemActive(pathname: string, path: string) {
   return pathname === path.replace(/\/$/, '') || pathname.startsWith(path)
 }
 /** Published sections only; an omitted/hidden section needs no navigation entry. */
-export function visibleNavigation(content: import('../types').DoctorContent | null): NavigationItem[] {
+export function visibleNavigation(content: DoctorContent | null): NavigationItem[] {
   if (!content) return navigation.primary
   const visible = (item: NavigationItem) => {
     const key = item.path.replace(/^\/|\/$/g, '')
     if (key === 'settings' || key === '') return true
     if (key in content.resources) return Boolean(content.resources[key as keyof typeof content.resources])
-    const section = content[key as import('../types').DoctorSectionKey]
+    const section = content[key as DoctorSectionKey]
     return Boolean(section?.isVisible)
   }
   return navigation.primary.map(item => item.children ? { ...item, children: item.children.filter(visible) } : item)
     .filter(item => item.children ? item.children.length > 0 : visible(item))
+}
+
+export function navigationLabel(item: NavigationItem, t: Translations): string {
+  return t.nav[item.label.toLowerCase() as keyof Translations['nav']] || item.label
+}
+
+/** Main menu. Remaining pages are reached from the footer, page tabs and the mobile "More" menu. */
+export function headerNavigation(content: DoctorContent | null, t: Translations): { path: string; label: string }[] {
+  const pages = visibleNavigation(content).flatMap(item => item.children ?? [item]).map(item => item.path)
+  return [
+    { path: '/', label: t.nav.home },
+    { path: '/profile/', label: t.nav.about },
+    { path: '/services/', label: t.nav.services },
+    { path: '/contact/', label: t.nav.contact },
+  ].filter(item => pages.includes(item.path))
+}
+
+/** "About" stays marked while any of its pages is open. */
+export function isGroupActive(pathname: string, path: string): boolean {
+  const group = navigation.primary.find(item => item.children?.some(child => child.path === path))
+  return (group && path === '/profile/' ? group.children! : [{ path }]).some(item => isNavigationItemActive(pathname, item.path))
 }
