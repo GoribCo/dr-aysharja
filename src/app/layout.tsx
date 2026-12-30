@@ -1,4 +1,4 @@
-import { BASE_PATH } from '@/lib/site/deployment'
+import { BASE_PATH, preferenceKey } from '@/lib/site/deployment'
 import { getDefaultLanguage, getSiteUrl } from '@/lib/site/config'
 import type { Metadata, Viewport } from 'next'
 import type { CSSProperties } from 'react'
@@ -8,12 +8,14 @@ import ThemeProvider from '@/components/ThemeProvider'
 import FontSizeProvider from '@/components/FontSizeProvider'
 import UiLanguageProvider from '@/components/UiLanguageProvider'
 import SpecialityProvider from '@/components/SpecialityProvider'
+import { DESIGNS, designPickerScript } from '@/lib/appearance/designs'
 import { loadSpecialities } from '@/lib/appearance/specialities'
 import ContentLanguageProvider from '@/components/ContentLanguageProvider'
 import MobileBar from '@/components/navs/MobileBar'
 import ServiceWorkerRegistrar from '@/components/ServiceWorkerRegistrar'
 import SiteFooter from '@/components/layouts/SiteFooter'
 import SiteHeader from '@/components/layouts/SiteHeader'
+import SignAside from '@/components/layouts/SignAside'
 import { loadDoctorContentByLanguage, loadSiteSettings } from '@/lib/content/loaders'
 import { loadDoctorName } from '@/lib/content/loaders'
 import Script from 'next/script'
@@ -23,16 +25,16 @@ type RootLayoutProps = {
 }
 
 // One family per design covers Bengali and Latin, so both languages share the same look.
-// Not preloaded: a page uses one of them, and preloading would download both.
+// Not preloaded: a page uses one of them, and preloading would download all.
 const siteFont = Anek_Bangla({
   subsets: ['bengali', 'latin'],
-  variable: '--font-site',
+  variable: '--font-classic',
   display: 'swap',
   preload: false,
 })
 const signFont = Baloo_Da_2({
   subsets: ['bengali', 'latin'],
-  variable: '--font-site',
+  variable: '--font-signboard',
   display: 'swap',
   preload: false,
 })
@@ -104,8 +106,9 @@ export default function RootLayout({
   const specialityConfiguration = { specialities, defaultSpeciality, override: site.theme }
 
   return (
-    <html lang={defaultLanguage} data-design={site.design} className={site.design === 'signboard' ? signFont.variable : siteFont.variable} style={{ '--site-brand': colors.brand, '--site-accent': colors.accent } as CSSProperties} suppressHydrationWarning>
+    <html lang={defaultLanguage} data-design={site.design === 'dynamic' ? DESIGNS[0] : site.design} className={`${siteFont.variable} ${signFont.variable}`} style={{ '--site-brand': colors.brand, '--site-accent': colors.accent } as CSSProperties} suppressHydrationWarning>
       <head>
+        {site.design === 'dynamic' && <script dangerouslySetInnerHTML={{ __html: designPickerScript(preferenceKey('design')) }} />}
         <link rel="manifest" href={`${BASE_PATH}/manifest.webmanifest`} />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -134,7 +137,10 @@ export default function RootLayout({
               <UiLanguageProvider>
                 <ServiceWorkerRegistrar />
                 <SiteHeader />
-                <main>{children}</main>
+                <div className="page-shell">
+                  <SignAside />
+                  <main>{children}</main>
+                </div>
                 <SiteFooter />
                 <MobileBar />
               </UiLanguageProvider>

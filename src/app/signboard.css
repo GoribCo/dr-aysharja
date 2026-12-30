@@ -1,25 +1,26 @@
 /*
  * The "signboard" design (design: signboard in a doctor's site.md).
- * Colors still come from --site-brand and --site-accent; this file only changes shape and layout.
+ * Colors still come from --site-brand and --site-accent; this file gives every page its own layout.
  */
 @layer components {
   [data-design="signboard"] h1, [data-design="signboard"] h2 { font-weight: 700; }
   [data-design="signboard"] {
+    --font-site: var(--font-signboard);
     --frame: color-mix(in srgb, var(--site-brand) 30%, var(--mist));
     --board: var(--mist);
   }
   html.dark[data-design="signboard"] { --frame: var(--line); }
 
-  /* One framed board, used for the home sign and every page title */
-  [data-design="signboard"] :is(.sign, .page-head) { background: var(--board); border-radius: 1.1rem; outline: 2px solid var(--frame); outline-offset: -.9rem; overflow: hidden; }
+  /* The framed board: full size on the home page, beside the content elsewhere */
+  [data-design="signboard"] :is(.sign, .sign-aside) { background: var(--board); border-radius: 1.1rem; outline: 2px solid var(--frame); outline-offset: -.9rem; overflow: hidden; }
+  [data-design="signboard"] .not-signboard { display: none; }
+  [data-design="signboard"] .only-signboard { display: inline; }
 
-  /* Header: the board carries the name on the home page */
+  /* Menu: plain links on the left at every width, because the board carries the name and the phone number */
   [data-design="signboard"] .site-header { border-bottom-color: transparent; }
   [data-design="signboard"] .site-header-inner { min-height: 4.5rem; }
-  @media (min-width: 1024px) {
-    [data-design="signboard"] .site-header[data-home="true"] .site-nav { margin-right: auto; }
-    [data-design="signboard"] .site-header[data-home="true"] :is(.site-name, .btn) { display: none; }
-  }
+  [data-design="signboard"] .site-nav { display: flex; margin-right: auto; }
+  [data-design="signboard"] .site-header :is(.site-name, .btn) { display: none; }
 
   /* Home */
   .sign { display: grid; grid-template-columns: minmax(0, 1fr) 39%; min-height: 36rem; }
@@ -42,22 +43,77 @@
   .sign-problems li strong { display: block; font-size: 1.75rem; line-height: 1.35; }
   .sign-problems li a:hover { border-color: var(--link); }
   .sign-problems li a:hover strong { color: var(--link); }
-  .sign-note { background: var(--mist); color: var(--heading); font-size: 1.4rem; font-weight: 600; padding-block: 1.6rem 1.4rem; }
+  .sign-note { background: var(--band); color: white; font-size: 1.4rem; font-weight: 600; padding-block: 1.6rem 1.4rem; }
   .sign-note span { display: block; }
 
-  /* Inner pages */
-  [data-design="signboard"] .page-head { width: min(75rem, 100% - 2.5rem); margin-inline: auto; }
-  [data-design="signboard"] .page-head .page-head-inner { width: auto; padding: 3rem 3.5rem 2.6rem; }
-  [data-design="signboard"] .page-head h1 { font-size: clamp(2.1rem, 4.4vw, 3.4rem); }
-  [data-design="signboard"] .page-head-photo img { width: calc(100% - 1.8rem); height: 21rem; margin: 1.8rem 1.8rem 1.8rem 0; border-radius: .4rem; }
-  [data-design="signboard"] .tabs { margin-top: .75rem; }
-  [data-design="signboard"] :is(.rows > *, details.answer) { border-bottom-width: 2px; border-color: var(--frame); }
-  [data-design="signboard"] :is(.rows h2, .rows h3) { font-size: 1.6rem; }
-  [data-design="signboard"] .phone-number { font-weight: 700; font-size: clamp(2.1rem, 5vw, 3.2rem); }
+  /* Inner pages: the board stays on the left, the page reads on the right */
+  [data-design="signboard"] .page-shell:has(.sign-aside) { display: grid; grid-template-columns: 21rem minmax(0, 1fr); gap: 3.5rem; align-items: start; width: min(75rem, 100% - 2.5rem); margin-inline: auto; padding-bottom: 4rem; }
+  [data-design="signboard"] .page-shell:has(.sign-aside) .wrap { width: 100%; }
+  [data-design="signboard"] .sign-aside { display: block; position: sticky; top: 5rem; padding: 1.8rem; line-height: 1.45; }
+  .sign-aside img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: .4rem; margin-bottom: 1.2rem; }
+  .sign-aside-name { display: block; color: var(--heading); font-size: 1.75rem; font-weight: 700; line-height: 1.25; margin-bottom: .4rem; }
+  .sign-aside .btn { width: 100%; margin-block: 1.1rem; padding-inline: .5rem; font-size: 1.45rem; font-weight: 700; white-space: nowrap; }
+  .sign-aside .btn small { font-size: 1rem; font-weight: 600; }
+  .sign-aside strong { display: block; }
+
+  [data-design="signboard"] .page-head { display: block; background: none; }
+  [data-design="signboard"] .page-head .page-head-inner { width: 100%; padding: 1.2rem 0 1.4rem; }
+  [data-design="signboard"] .page-head h1 { font-size: clamp(2.3rem, 4.6vw, 3.6rem); }
+  [data-design="signboard"] .page-head img { display: none; }
+  [data-design="signboard"] .page-body { padding-block: 1.4rem 2rem; }
+  [data-design="signboard"] .two-col { gap: 2.5rem; }
+
+  /* Section links are buttons that wrap, not a scrolling tab line */
+  [data-design="signboard"] .tabs { overflow: visible; border: 0; margin: 0; padding: 0; }
+  [data-design="signboard"] .tabs ul { flex-wrap: wrap; gap: .5rem; }
+  [data-design="signboard"] .tabs a { padding: .5rem 1rem .4rem; border: 0; border-radius: .6rem; background: var(--mist); color: var(--heading); }
+  [data-design="signboard"] .tabs a:hover { background: var(--line); }
+  [data-design="signboard"] .tabs a[aria-current="page"] { background: var(--action); color: white; }
+
+  /* Details become panels: two across for services, stacked for the rest */
+  [data-design="signboard"] .rows { display: grid; gap: 1rem; }
+  [data-design="signboard"] .rows > :is(*, :first-child) { display: block; padding: 1.4rem 1.6rem 1.3rem; border: 0; border-radius: .9rem; background: var(--mist); }
+  [data-design="signboard"] .rows > * > * + * { margin-top: .7rem; }
+  [data-design="signboard"] :is(.rows h2, .rows h3) { font-size: 1.55rem; }
+  [data-design="signboard"] .service-rows { grid-template-columns: 1fr 1fr; }
+  [data-design="signboard"] .rows > :target { box-shadow: 0 0 0 3px var(--link); }
+  [data-design="signboard"] .copy blockquote { border-left: 0; }
+  [data-design="signboard"] details.answer { margin-bottom: .75rem; padding: 1.1rem 1.4rem 1rem; border: 0; border-radius: .9rem; background: var(--mist); }
+  [data-design="signboard"] .phone-number { font-weight: 700; font-size: clamp(2.1rem, 4vw, 2.8rem); }
+
+  /* Footer: pale and centered */
+  [data-design="signboard"] .site-footer { background: var(--mist); color: var(--text); text-align: center; padding-top: 2.5rem; }
+  [data-design="signboard"] .site-footer strong { color: var(--heading); }
+  [data-design="signboard"] .site-footer-top { flex-direction: column; gap: 1rem; }
+  [data-design="signboard"] .site-footer .btn { background: var(--action); color: white; }
+  [data-design="signboard"] .site-footer nav { justify-content: center; margin-top: 1.5rem; border-color: var(--frame); }
+  [data-design="signboard"] .site-footer a:not(.btn):hover { color: var(--link); }
+  [data-design="signboard"] .site-footer :focus-visible { outline-color: var(--link); }
+
+  @media (max-width: 1023px) {
+    /* The menu is at the top; the bottom keeps one wide call button */
+    [data-design="signboard"] .site-header-inner { min-height: 3.75rem; gap: .5rem; }
+    [data-design="signboard"] .site-nav { gap: clamp(.55rem, 3.2vw, 1.5rem); }
+    [data-design="signboard"] .site-nav a { white-space: nowrap; }
+    [data-design="signboard"] .mobile-bar a.tab { display: none; }
+    [data-design="signboard"] .mobile-bar button.tab { flex: 0 0 auto; padding-inline: 1.4rem; background: var(--mist); }
+    [data-design="signboard"] .mobile-bar .btn { flex: 1; font-size: 1.2rem; }
+
+    [data-design="signboard"] .page-shell:has(.sign-aside) { grid-template-columns: minmax(0, 1fr); gap: 0; padding-bottom: 0; }
+    [data-design="signboard"] .sign-aside { position: static; display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 1rem; align-items: center; padding: 1.2rem; outline-offset: -.5rem; border-radius: .9rem; }
+    .sign-aside img { margin: 0; }
+    .sign-aside-name { font-size: 1.4rem; margin-bottom: .2rem; }
+    .sign-aside-visit { display: none; }
+  }
+  @media (max-width: 599px) {
+    [data-design="signboard"] .site-nav { font-size: 1.05rem; }
+    [data-design="signboard"] .site-nav a[href$="/contact/"] { display: none; }
+    [data-design="signboard"] .service-rows { grid-template-columns: minmax(0, 1fr); }
+  }
 
   @media (max-width: 1023px) { .sign-problems ul { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 819px) {
-    [data-design="signboard"] :is(.sign, .page-head) { width: calc(100% - 1.75rem); margin-inline: auto; border-radius: .9rem; outline-offset: -.6rem; }
+    [data-design="signboard"] .sign { width: calc(100% - 1.75rem); margin-inline: auto; border-radius: .9rem; outline-offset: -.6rem; }
     .sign-home > section:first-child { width: 100%; }
     .sign { grid-template-columns: 1fr; min-height: 0; }
     .sign-photo { order: -1; padding: 1.2rem 1.2rem 0; }
@@ -77,7 +133,5 @@
     .sign-problems li a { padding: .8rem 0 1rem; }
     .sign-problems li strong { font-size: 1.45rem; }
     .sign-note { font-size: 1.2rem; }
-    [data-design="signboard"] .page-head .page-head-inner { padding: 1.9rem 1.6rem 1.7rem; }
-    [data-design="signboard"] .page-head-photo img { width: calc(100% - 2.4rem); height: auto; margin: 1.2rem 1.2rem 0; aspect-ratio: .92; }
   }
 }

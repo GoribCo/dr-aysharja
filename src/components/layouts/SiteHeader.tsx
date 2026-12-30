@@ -16,7 +16,7 @@ export default function SiteHeader() {
   const next = availableLangs[(availableLangs.indexOf(lang) + 1) % availableLangs.length]
   const nextName = UI_LANGUAGES.find(item => item.code === next)?.nativeName
 
-  return <header className="site-header" data-home={pathname === '/'}>
+  return <header className="site-header">
     <div className="wrap site-header-inner">
       <Link href="/" className="site-name">
         <strong>{text(content?.home, 'doctorName')}</strong>

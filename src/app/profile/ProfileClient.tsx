@@ -20,9 +20,10 @@ export default function ProfileClient({ initialProfile }: { initialProfile: Doct
   return <AboutPageLayout page="profile" title={profile.title} header={
     <header className="page-head page-head-photo">
       <div className="page-head-inner">
-        <h1>{profile.doctorName}</h1>
-        <p className="hero-role">{profile.designation}</p>
-        {profile.affiliation && <p>{profile.affiliation}</p>}
+        {/* The signboard already shows the name beside the page, so its title names the page instead. */}
+        <h1><span className="not-signboard">{profile.doctorName}</span><span className="only-signboard">{t.nav.profile}</span></h1>
+        <p className="hero-role not-signboard">{profile.designation}</p>
+        {profile.affiliation && <p className="not-signboard">{profile.affiliation}</p>}
       </div>
       <DoctorPhoto alt={profile.doctorName} />
     </header>

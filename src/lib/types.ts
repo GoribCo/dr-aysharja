@@ -133,7 +133,7 @@ export interface SiteSettings {
   repository?: string
   maker?: { name: string; url: string }
   photoPosition?: string
-  design?: SiteDesign
+  design?: SiteDesign | 'dynamic'
   visitingDays?: Weekday[]
   websiteInquiry?: WebsiteInquiryContent
   profileImage?: string

@@ -182,10 +182,18 @@ test('an unknown doctor, visiting day or body part is rejected with a clear mess
   assert.throws(() => loadPractice('en'), /visitingDays/)
 }))
 
-test('the design is chosen per doctor and defaults to classic', () => fixture(edit => {
-  assert.equal(loadDoctorContent('en').site.design, 'signboard')
+test('a doctor\'s own design is fixed; others follow defaultDesign, which may be dynamic', () => fixture(edit => {
+  const design = () => loadDoctorContent('en').site.design
+  edit('settings.md', data => { data.defaultDesign = 'dynamic' })
+  assert.equal(design(), 'signboard')
   edit('doctors/dr-aysharja/site.md', data => { delete data.design })
-  assert.equal(loadDoctorContent('en').site.design, 'classic')
+  assert.equal(design(), 'dynamic')
+  edit('settings.md', data => { data.defaultDesign = 'signboard' })
+  assert.equal(design(), 'signboard')
+  edit('settings.md', data => { delete data.defaultDesign })
+  assert.equal(design(), 'classic')
+  edit('settings.md', data => { data.defaultDesign = 'poster' })
+  assert.throws(design, /settings.md: defaultDesign must be classic, signboard, dynamic/)
   edit('doctors/dr-aysharja/site.md', data => { data.design = 'poster' })
-  assert.throws(() => loadDoctorContent('en'), /site.md: design must be classic or signboard/)
+  assert.throws(design, /site.md: design must be classic, signboard, dynamic/)
 }))

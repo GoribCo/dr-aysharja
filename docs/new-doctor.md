@@ -58,18 +58,30 @@ Colors too light for white button text stop the build with a message.
 
 ## Design
 
-Choose the look with one line in the doctor's `site.md`, or `--design signboard` when creating the doctor:
+All templates show the same content files. Which one a doctor gets:
 
-```yaml
-design: signboard
-```
+1. **Fixed for one doctor:** `design: signboard` in the doctor's `site.md`, or `--design signboard` when creating the doctor. This always wins.
+2. **Default for everyone else:** `defaultDesign` in `contents/settings.md`.
 
-| Design | Home page |
+| Value | Home page |
 | --- | --- |
-| `classic` (default) | Large photo, chamber band, body map or problem list, introduction and visit steps |
+| `classic` | Large photo, chamber band, body map or problem list, introduction and visit steps |
 | `signboard` | A framed board with the name, a large phone number and the photo, then the week and a problem list |
+| `dynamic` | The next template each time a page is loaded or refreshed. Following links inside the site keeps the same one |
 
-The content files are the same for both. The signboard also uses `plainRole` (the speciality in everyday words) and `bringNote` from `home.md`, and `complaint` from each service, such as `Knee pain`. Without `complaint` it shows `problem`.
+A template changes the layout of the whole site, not only its colors:
+
+| Part | `classic` | `signboard` |
+| --- | --- | --- |
+| Menu | Name on the left, links and an Appointment button on the right | Links on the left, no name |
+| Inner pages | Full-width title band, details in lines | The doctor's board stays on the left, details in panels on the right |
+| Services | One per line | Two panels across |
+| Phone | Menu at the bottom | Menu at the top, one wide call button at the bottom |
+| Footer | Dark, left and right | Pale and centered |
+
+The site has to be built and published again after a change.
+
+The signboard also uses `plainRole` (the speciality in everyday words) and `bringNote` from `home.md`, and `complaint` from each service, such as `Knee pain`. Without `complaint` it shows `problem`.
 
 ## Languages
 

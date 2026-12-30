@@ -10,6 +10,7 @@
  */
 @layer base {
   :root {
+    --font-site: var(--font-classic);
     --site-brand: #26343f;
     --site-accent: #3a5a72;
     --bg: #ffffff;
@@ -87,6 +88,12 @@
 }
 
 @layer components {
+  .sign-aside, .only-signboard { display: none; }
+
+  /* Dynamic sites: only the home page of the current design is shown. */
+  html[data-design="classic"] .design-home:not([data-for="classic"]),
+  html[data-design="signboard"] .design-home:not([data-for="signboard"]) { display: none; }
+
   .wrap { width: min(75rem, 100% - 2.5rem); margin-inline: auto; }
   .subtle { color: var(--subtle); }
   .link { color: var(--link); font-weight: 600; text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; }

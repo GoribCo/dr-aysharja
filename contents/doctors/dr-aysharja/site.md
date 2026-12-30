@@ -3,7 +3,7 @@
 url: https://goribco.github.io/dr-aysharja
 defaultLanguage: bn
 speciality: orthopaedic
-# Page design: classic or signboard.
+# This doctor's fixed template. Remove the line to follow defaultDesign in settings.md.
 design: signboard
 # This doctor's own colors, instead of the speciality's.
 theme:

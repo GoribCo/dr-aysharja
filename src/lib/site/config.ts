@@ -1,8 +1,7 @@
 import { doctorFile, getSpecialityKey, readRequiredData } from '../content/sources'
+import { DESIGNS } from '../appearance/designs'
 import { assertThemeColor } from '../appearance/specialities'
-import type { ContentLanguage, SiteDesign, SiteSettings } from '../types'
-
-const DESIGNS: SiteDesign[] = ['classic', 'signboard']
+import type { ContentLanguage, SiteSettings } from '../types'
 
 /** Server-only site configuration; the doctor's site.md owns identity and deployment defaults. */
 export function loadSiteConfiguration(): SiteSettings {
@@ -10,8 +9,11 @@ export function loadSiteConfiguration(): SiteSettings {
   const data = readRequiredData(file)
   const defaultLanguage = data.defaultLanguage ?? 'en'
   if (!['en', 'bn', 'hi'].includes(String(defaultLanguage))) throw new Error(`${file}: defaultLanguage must be en, bn or hi.`)
-  const design = data.design ?? 'classic'
-  if (!DESIGNS.includes(design as SiteDesign)) throw new Error(`${file}: design must be ${DESIGNS.join(' or ')}.`)
+  const settings = readRequiredData('settings.md')
+  // The doctor's own choice is fixed; everyone else follows defaultDesign.
+  const design = data.design ?? settings.defaultDesign ?? 'classic'
+  const designs: unknown[] = [...DESIGNS, 'dynamic']
+  if (!designs.includes(design)) throw new Error(`${data.design === undefined ? 'settings.md: defaultDesign' : `${file}: design`} must be ${designs.join(', ')}.`)
   const theme = data.theme as { brand?: unknown; accent?: unknown } | undefined
   if (theme?.brand !== undefined) assertThemeColor(theme.brand, `${file}: theme.brand`)
   if (theme?.accent !== undefined) assertThemeColor(theme.accent, `${file}: theme.accent`)
@@ -19,7 +21,6 @@ export function loadSiteConfiguration(): SiteSettings {
   if (branding?.icon && (typeof branding.icon !== 'string' || !branding.icon.startsWith('/') || branding.icon.startsWith('//'))) throw new Error(`${file}: branding.icon must be a local path starting with /.`)
   const measurementId = (data.analytics as { measurementId?: unknown } | undefined)?.measurementId
   if (measurementId !== undefined && (typeof measurementId !== 'string' || !/^G-[A-Z0-9]+$/.test(measurementId))) throw new Error(`${file}: analytics.measurementId must be a valid Google Analytics measurement ID.`)
-  const settings = readRequiredData('settings.md')
   return {
     ...data, defaultLanguage, design, speciality: getSpecialityKey(), maker: settings.maker,
     websiteInquiry: data.showWebsiteInquiry === true ? settings.websiteInquiry : undefined,

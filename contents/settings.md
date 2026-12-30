@@ -2,6 +2,9 @@
 # Settings that apply to every doctor's website.
 # The website built when no DOCTOR is named, e.g. by the GitHub deployment.
 defaultDoctor: dr-aysharja
+# Page template for doctors without a design in their own site.md:
+# classic, signboard, or dynamic (the next template on every page load).
+defaultDesign: classic
 maker:
   name: GoribCo
   url: https://goribco.github.io/
