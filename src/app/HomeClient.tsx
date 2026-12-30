@@ -5,6 +5,7 @@ import CallButton from '@/components/CallButton'
 import DayStrip from '@/components/DayStrip'
 import DoctorPhoto from '@/components/DoctorPhoto'
 import ProblemFinder from '@/components/home/ProblemFinder'
+import SignboardHome from '@/components/home/SignboardHome'
 import { useContentLanguage } from '@/components/ContentLanguageProvider'
 import { useSpeciality } from '@/components/SpecialityProvider'
 import { useUiLang } from '@/components/UiLanguageProvider'
@@ -35,6 +36,8 @@ export default function HomeClient({ doctorContent }: { doctorContent: DoctorCon
     [t.doctor.speciality, profile?.specializationTags?.join(', ') || text(home, 'specialization')],
     [t.doctor.languagesSpoken, profile?.languages?.join(', ')],
   ].filter(([, value]) => value)
+
+  if (content.site.design === 'signboard') return <SignboardHome content={content} />
 
   return <>
     <section className="hero" aria-labelledby="hero-title">

@@ -2,6 +2,7 @@
 title: Osteoporosis & Bone Health
 shortDescription: Assessment and treatment planning for reduced bone strength and osteoporosis.
 problem: Hip
+complaint: Weak bones
 bodyPoint: hip
 order: 6
 ---

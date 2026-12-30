@@ -15,6 +15,8 @@ introText: >-
   Each visit focuses on understanding your symptoms, explaining your options
   clearly, and planning the next steps.
 learnMore: 'More about {{doctorShortName}}'
+# Reminder at the end of the signboard design.
+bringNote: Bring your earlier reports and prescriptions.
 visitTitle: Before you visit
 visitSteps:
   - title: Call

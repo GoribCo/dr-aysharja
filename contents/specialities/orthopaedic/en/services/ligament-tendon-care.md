@@ -4,6 +4,7 @@ shortDescription: >-
   Care for soft-tissue injuries that affect joint stability, strength, or
   movement.
 problem: Shoulder
+complaint: Sprains and strains
 bodyPoint: shoulder
 order: 7
 ---

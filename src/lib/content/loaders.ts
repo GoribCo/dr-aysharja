@@ -132,6 +132,7 @@ export function loadDoctorServices(lang: ContentLanguage = getDefaultLanguage())
       title: resolveContentTemplates((data.title as string) || '', templateVars),
       shortDescription: resolveContentTemplates((data.shortDescription as string) || '', templateVars),
       problem: typeof data.problem === 'string' ? data.problem : undefined,
+      complaint: typeof data.complaint === 'string' ? data.complaint : undefined,
       bodyPoint: data.bodyPoint as BodyPoint | undefined,
       content: finalContent,
       isVisible

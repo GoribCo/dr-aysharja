@@ -2,6 +2,7 @@
 title: লিগামেন্ট ও টেন্ডনের আঘাত
 shortDescription: 'জয়েন্টের স্থিতিশীলতা, শক্তি বা নড়াচড়ায় প্রভাব ফেলে এমন আঘাতের যত্ন।'
 problem: কাঁধ
+complaint: মচকানো ও টান
 bodyPoint: shoulder
 order: 7
 ---

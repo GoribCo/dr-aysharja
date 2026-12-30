@@ -4,6 +4,7 @@ shortDescription: >-
   Assessment of sprains, strains, and injuries related to sport or physical
   activity.
 problem: Ankle
+complaint: Sports injuries
 bodyPoint: ankle
 order: 4
 ---

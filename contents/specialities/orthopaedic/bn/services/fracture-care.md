@@ -2,6 +2,7 @@
 title: হাড় ভাঙার চিকিৎসা ও ফলোআপ
 shortDescription: হাড় ভাঙার মূল্যায়ন এবং আঘাতের পর সুস্থ হয়ে ওঠার জন্য ধারাবাহিক যত্ন।
 problem: হাত
+complaint: হাড় ভাঙা
 bodyPoint: wrist
 order: 2
 ---

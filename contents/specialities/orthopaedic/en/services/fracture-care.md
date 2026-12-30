@@ -2,6 +2,7 @@
 title: Fracture Treatment & Follow-up
 shortDescription: Evaluation and ongoing care for broken bones and recovery after injury.
 problem: Hand and arm
+complaint: Broken bones
 bodyPoint: wrist
 order: 2
 ---

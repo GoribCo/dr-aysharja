@@ -26,9 +26,10 @@ The doctor is `DOCTOR` from the environment, else `defaultDoctor` in `contents/s
 ## Design rules
 
 - All colors derive from `--site-brand` and `--site-accent`. No hard-coded colors in components.
+- Two designs, chosen by `design` in a doctor's `site.md`: `classic` (default) and `signboard`. Signboard styles live in `src/app/signboard.css` under `[data-design="signboard"]`, with its home page in `SignboardHome.tsx`. Check both after shared style changes.
 - Component classes live in `src/app/globals.css`. Use `rem`: the font-size setting changes the root size.
-- Font: Anek Bangla for Bengali and Latin.
-- Orthopaedic home pages use the body map; other specialities use the problem list (`problemFinder` in `speciality.md`).
+- Fonts: Anek Bangla (classic), Baloo Da 2 (signboard); each covers Bengali and Latin.
+- On the classic design, orthopaedic home pages use the body map; other specialities use the problem list (`problemFinder` in `speciality.md`).
 - Interface text goes in `src/lib/i18n/translations.ts`, in en, bn and hi.
 
 ## Commands

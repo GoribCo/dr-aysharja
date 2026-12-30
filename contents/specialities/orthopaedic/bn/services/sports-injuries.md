@@ -2,6 +2,7 @@
 title: খেলাধুলার আঘাতের চিকিৎসা
 shortDescription: 'খেলাধুলা বা শারীরিক পরিশ্রমে মচকানো, পেশিতে টান ও অন্যান্য আঘাতের মূল্যায়ন।'
 problem: গোড়ালি
+complaint: খেলার আঘাত
 bodyPoint: ankle
 order: 4
 ---

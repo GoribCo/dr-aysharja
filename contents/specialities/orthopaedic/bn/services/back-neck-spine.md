@@ -2,6 +2,7 @@
 title: 'কোমর, ঘাড় ও মেরুদণ্ডের যত্ন'
 shortDescription: কোমর ও ঘাড়ের ব্যথা এবং সংশ্লিষ্ট নড়াচড়ার সমস্যার মূল্যায়ন।
 problem: কোমর ও ঘাড়
+complaint: কোমর ও ঘাড় ব্যথা
 bodyPoint: spine
 order: 5
 ---

@@ -44,6 +44,8 @@ order: 2
 
 `problem` is the patient's word for it on the home page. With a body map, `bodyPoint` places it: `shoulder`, `spine`, `wrist`, `hip`, `knee` or `ankle`. One service per point; others are listed below the figure.
 
+For a signboard, choose a dark `brand` and a strong `accent`: the board is a pale tint of `brand`, and the phone button uses `accent`.
+
 Any field can be changed for one doctor; see [the content guide](../contents/README.md). For different colors, add this to the doctor's `site.md`:
 
 ```yaml
@@ -53,6 +55,21 @@ theme:
 ```
 
 Colors too light for white button text stop the build with a message.
+
+## Design
+
+Choose the look with one line in the doctor's `site.md`, or `--design signboard` when creating the doctor:
+
+```yaml
+design: signboard
+```
+
+| Design | Home page |
+| --- | --- |
+| `classic` (default) | Large photo, chamber band, body map or problem list, introduction and visit steps |
+| `signboard` | A framed board with the name, a large phone number and the photo, then the week and a problem list |
+
+The content files are the same for both. The signboard also uses `plainRole` (the speciality in everyday words) and `bringNote` from `home.md`, and `complaint` from each service, such as `Knee pain`. Without `complaint` it shows `problem`.
 
 ## Languages
 

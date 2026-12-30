@@ -2,6 +2,7 @@
 title: Joint Pain & Arthritis Care
 shortDescription: 'Care for painful, stiff, or swollen joints, including osteoarthritis.'
 problem: Knee
+complaint: Knee and joint pain
 bodyPoint: knee
 order: 3
 ---

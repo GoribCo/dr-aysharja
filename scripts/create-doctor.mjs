@@ -8,10 +8,12 @@ const contents = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const specialities = fs.readdirSync(path.join(contents, 'specialities'))
   .filter(name => fs.existsSync(path.join(contents, 'specialities', name, 'speciality.md')))
 const LANGUAGES = ['en', 'bn', 'hi'].filter(lang => fs.existsSync(path.join(contents, 'shared', lang, 'profile.md')))
-const usage = `Usage: npm run create:doctor -- dr-morgan --name "Dr. Alex Morgan" --speciality dental [--languages en,bn]
+const DESIGNS = ['classic', 'signboard']
+const usage = `Usage: npm run create:doctor -- dr-morgan --name "Dr. Alex Morgan" --speciality dental [--languages en,bn] [--design signboard]
 
 Adds contents/doctors/dr-morgan/ with only that doctor's details. Design, pages and code stay shared.
 Specialities: ${specialities.join(', ')}
+Designs: ${DESIGNS.join(', ')} (classic when not given)
 Languages: ${LANGUAGES.join(', ')} (the first one listed is the default)`
 
 function fail(message) {
@@ -28,13 +30,15 @@ const slug = args.shift()
 const options = {}
 while (args.length) {
   const key = args.shift()
-  if (!['--name', '--speciality', '--languages'].includes(key) || !args.length || args[0].startsWith('--')) fail(`Unknown or incomplete option: ${key}`)
+  if (!['--name', '--speciality', '--languages', '--design'].includes(key) || !args.length || args[0].startsWith('--')) fail(`Unknown or incomplete option: ${key}`)
   options[key.slice(2)] = args.shift().trim()
 }
 if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) fail('The folder name may use only small letters, numbers and hyphens, e.g. dr-morgan.')
 if (!options.name) fail('Provide the doctor name with --name.')
 const speciality = options.speciality || 'other'
 if (!specialities.includes(speciality)) fail(`Unknown speciality: ${speciality}`)
+const design = options.design || 'classic'
+if (!DESIGNS.includes(design)) fail(`Unknown design: ${design}`)
 const languages = (options.languages || 'en').split(',').map(lang => lang.trim()).filter(Boolean)
 if (!languages.length || !languages.every(lang => LANGUAGES.includes(lang))) fail(`Unknown language in: ${options.languages}`)
 const destination = path.join(contents, 'doctors', slug)
@@ -55,7 +59,7 @@ function write(file, data) {
 }
 
 write('site.md', {
-  url: 'http://localhost:3000', defaultLanguage: languages[0], speciality,
+  url: 'http://localhost:3000', defaultLanguage: languages[0], speciality, design,
   seo: { defaultDescription: `Profile, services and appointment information for ${options.name}.` },
 })
 write('contact.md', {

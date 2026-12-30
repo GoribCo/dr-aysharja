@@ -2,6 +2,7 @@
 title: 'Back, Neck & Spine Care'
 shortDescription: 'Evaluation of back pain, neck pain, and related movement difficulties.'
 problem: Back and neck
+complaint: Back and neck pain
 bodyPoint: spine
 order: 5
 ---

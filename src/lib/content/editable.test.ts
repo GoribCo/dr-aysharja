@@ -181,3 +181,11 @@ test('an unknown doctor, visiting day or body part is rejected with a clear mess
   edit('doctors/dr-aysharja/contact.md', data => { data.visitingDays = ['Monday'] })
   assert.throws(() => loadPractice('en'), /visitingDays/)
 }))
+
+test('the design is chosen per doctor and defaults to classic', () => fixture(edit => {
+  assert.equal(loadDoctorContent('en').site.design, 'signboard')
+  edit('doctors/dr-aysharja/site.md', data => { delete data.design })
+  assert.equal(loadDoctorContent('en').site.design, 'classic')
+  edit('doctors/dr-aysharja/site.md', data => { data.design = 'poster' })
+  assert.throws(() => loadDoctorContent('en'), /site.md: design must be classic or signboard/)
+}))

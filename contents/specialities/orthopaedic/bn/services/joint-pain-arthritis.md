@@ -4,6 +4,7 @@ shortDescription: >-
   অস্টিওআর্থ্রাইটিসসহ জয়েন্টের ব্যথা, শক্ত হয়ে যাওয়া ও ফোলার জন্য চিকিৎসা
   পরামর্শ।
 problem: হাঁটু
+complaint: হাঁটু ব্যথা
 bodyPoint: knee
 order: 3
 ---

@@ -2,7 +2,7 @@ import { BASE_PATH } from '@/lib/site/deployment'
 import { getDefaultLanguage, getSiteUrl } from '@/lib/site/config'
 import type { Metadata, Viewport } from 'next'
 import type { CSSProperties } from 'react'
-import { Anek_Bangla } from 'next/font/google'
+import { Anek_Bangla, Baloo_Da_2 } from 'next/font/google'
 import './globals.css'
 import ThemeProvider from '@/components/ThemeProvider'
 import FontSizeProvider from '@/components/FontSizeProvider'
@@ -22,11 +22,19 @@ type RootLayoutProps = {
   children: React.ReactNode
 }
 
-// One family covers Bengali and Latin, so both languages share the same look.
+// One family per design covers Bengali and Latin, so both languages share the same look.
+// Not preloaded: a page uses one of them, and preloading would download both.
 const siteFont = Anek_Bangla({
   subsets: ['bengali', 'latin'],
   variable: '--font-site',
   display: 'swap',
+  preload: false,
+})
+const signFont = Baloo_Da_2({
+  subsets: ['bengali', 'latin'],
+  variable: '--font-site',
+  display: 'swap',
+  preload: false,
 })
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -96,7 +104,7 @@ export default function RootLayout({
   const specialityConfiguration = { specialities, defaultSpeciality, override: site.theme }
 
   return (
-    <html lang={defaultLanguage} className={siteFont.variable} style={{ '--site-brand': colors.brand, '--site-accent': colors.accent } as CSSProperties} suppressHydrationWarning>
+    <html lang={defaultLanguage} data-design={site.design} className={site.design === 'signboard' ? signFont.variable : siteFont.variable} style={{ '--site-brand': colors.brand, '--site-accent': colors.accent } as CSSProperties} suppressHydrationWarning>
       <head>
         <link rel="manifest" href={`${BASE_PATH}/manifest.webmanifest`} />
         <meta name="apple-mobile-web-app-capable" content="yes" />

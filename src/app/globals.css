@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./signboard.css";
 
 /* Use class-based dark mode (.dark on <html>) instead of media query */
 @variant dark (&:is(.dark *));
@@ -300,6 +301,8 @@
     .page-body { padding-block: 1.75rem 3.25rem; }
     .tabs { margin-inline: -1.25rem; padding-inline: 1.25rem; }
   }
+  /* Smallest phones: the call button keeps its words and drops its icon. */
+  @media (max-width: 359px) { .mobile-bar .btn svg { display: none; } .mobile-bar .tab { padding-inline: .2rem; font-size: .95rem; } }
   @media (max-width: 420px) { .facts > div { grid-template-columns: 1fr; } }
 }
 

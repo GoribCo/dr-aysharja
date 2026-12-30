@@ -108,6 +108,8 @@ export interface DoctorService {
   shortDescription: string;
   /** Plain-language problem or body part, shown in the homepage finder. */
   problem?: string;
+  /** What a patient would say, e.g. \"Knee pain\"; used by the signboard design. */
+  complaint?: string
   bodyPoint?: BodyPoint;
   content: string;
   isVisible: boolean;
@@ -131,6 +133,7 @@ export interface SiteSettings {
   repository?: string
   maker?: { name: string; url: string }
   photoPosition?: string
+  design?: SiteDesign
   visitingDays?: Weekday[]
   websiteInquiry?: WebsiteInquiryContent
   profileImage?: string
@@ -313,3 +316,5 @@ export interface SettingsPageContent {
   phoneLabel: string
   phoneHref: string
 }
+
+export type SiteDesign = 'classic' | 'signboard'

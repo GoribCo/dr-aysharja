@@ -15,6 +15,7 @@
 | Name, title, biography, qualifications | `en/profile.md` and `bn/profile.md` |
 | Chamber name, address, days and hours in words | `en/chamber.md` and `bn/chamber.md` |
 | Photo | Replace `photo.jpg` (`.png` and `.webp` also work; keep only one) |
+| Page design and colors | `design` and `theme` in `site.md` |
 | Experience, awards, memberships, publications | The file with that name in `en/` and `bn/` |
 | Patient reviews | `en/reviews.md` and `bn/reviews.md`; only real reviews, with permission |
 
