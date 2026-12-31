@@ -1,41 +1,34 @@
 'use client'
 
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import SettingsDrawer from '@/components/SettingsDrawer'
 import { useContentLanguage } from '@/components/ContentLanguageProvider'
-import { useDoctorContent } from '@/hooks/useDoctorContent'
 import { useUiLang } from '@/components/UiLanguageProvider'
-import { PhoneIcon } from '@/components/Icons'
 import { text } from '@/lib/content/helpers'
+import { UI_LANGUAGES } from '@/lib/i18n/translations'
+import { headerNavigation, isGroupActive } from '@/lib/navigation/routes'
 
-interface SiteHeaderProps {
-  initialHome?: Record<string, unknown> | null
-  doctorName: string
-}
-
-export default function SiteHeader({ initialHome, doctorName }: SiteHeaderProps) {
-  const {lang} = useContentLanguage()
+export default function SiteHeader() {
+  const { lang, availableLangs, setLang, content } = useContentLanguage()
   const { t } = useUiLang()
-  const {content: fetchedContent} = useDoctorContent(lang)
-  const home = (fetchedContent?.home ?? initialHome ?? {}) as Record<string, unknown>
-  const name = text(home, 'doctorName', doctorName)
-  const phone = text(home, 'phone', fetchedContent?.site.appointment?.phone || '')
-  const phoneHref = phone ? `tel:${phone}` : '/appointment/'
+  const pathname = usePathname()
+  const next = availableLangs[(availableLangs.indexOf(lang) + 1) % availableLangs.length]
+  const nextName = UI_LANGUAGES.find(item => item.code === next)?.nativeName
 
   return <header className="site-header">
-    <div className="site-header-inner">
-      <Link href="/" className="brand" aria-label={`${name} ${t.nav.home}`}>
-        <span className="brand-mark">{fetchedContent?.site.branding?.monogram || text(home, 'doctorInitials', '+')}</span>
-        <span><strong>{name}</strong>
-                  <small>{text(home, 'brandSubtitle')}</small>
-                  </span>
+    <div className="wrap site-header-inner">
+      <Link href="/" className="site-name">
+        <strong>{text(content?.home, 'doctorName')}</strong>
+        <small>{text(content?.profile, 'designation')}</small>
       </Link>
-      <div className="header-actions">
-        <Link
-            href={phoneHref} aria-label={text(home, 'callToBook')} className="header-phone"><PhoneIcon/><span>{text(home, 'callToBook')}</span>
-        </Link>
-        <SettingsDrawer />
-      </div>
+      <nav className="site-nav" aria-label={t.nav.home}>
+        {headerNavigation(content, t).map(item => <Link key={item.path} href={item.path}
+          aria-current={isGroupActive(pathname, item.path) ? 'page' : undefined}>{item.label}</Link>)}
+      </nav>
+      {next !== lang && <button type="button" className="lang-switch" lang={next} onClick={() => setLang(next)}>{nextName}</button>}
+      <SettingsDrawer />
+      <Link href="/appointment/" className="btn">{t.nav.appointment}</Link>
     </div>
   </header>
 }

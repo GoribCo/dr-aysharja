@@ -2,7 +2,7 @@
 
 import { preferenceKey } from '@/lib/site/deployment'
 import { createContext, useContext, useEffect, useState } from 'react'
-import type { SpecialityContextValue, Speciality, SpecialityConfiguration } from '@/lib/types'
+import type { SpecialityContextValue, SpecialityConfiguration } from '@/lib/types'
 
 type SpecialityProviderProps = { children: React.ReactNode; configuration: SpecialityConfiguration }
 
@@ -16,28 +16,27 @@ export function useSpeciality() {
 }
 
 export default function SpecialityProvider({ children, configuration }: SpecialityProviderProps) {
-  const [speciality, setSpecialityState] = useState<Speciality>(configuration.defaultSpeciality ?? null)
-  const { themes, neutralTheme } = configuration
-  const theme = speciality ? themes[speciality] ?? neutralTheme : neutralTheme
+  const { specialities, defaultSpeciality, override } = configuration
+  const [speciality, setSpecialityState] = useState(defaultSpeciality)
+  const theme = specialities[speciality]
 
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY)
-    const resolved = stored === 'neutral' ? null : stored && Object.hasOwn(themes, stored) ? stored as Speciality : configuration.defaultSpeciality ?? null
-    setSpecialityState(resolved)
-    if (stored && stored !== 'neutral' && !Object.hasOwn(themes, stored)) localStorage.removeItem(STORAGE_KEY)
-  }, [themes, configuration.defaultSpeciality])
+    if (stored && Object.hasOwn(specialities, stored)) setSpecialityState(stored)
+    else if (stored) localStorage.removeItem(STORAGE_KEY)
+  }, [specialities])
 
   useEffect(() => {
-    const color = speciality === (configuration.defaultSpeciality ?? null) && configuration.primaryColor
-      ? configuration.primaryColor : theme.accent
-    document.documentElement.style.setProperty('--site-accent', color)
-    return () => { document.documentElement.style.removeProperty('--site-accent') }
-  }, [speciality, theme.accent, configuration.defaultSpeciality, configuration.primaryColor])
+    // The doctor's own colors apply until the visitor picks another palette.
+    const colors = speciality === defaultSpeciality ? { ...theme, ...override } : theme
+    document.documentElement.style.setProperty('--site-brand', colors.brand)
+    document.documentElement.style.setProperty('--site-accent', colors.accent)
+  }, [speciality, theme, defaultSpeciality, override])
 
-  function setSpeciality(next: Speciality) {
+  function setSpeciality(next: string) {
     setSpecialityState(next)
-    if (next) localStorage.setItem(STORAGE_KEY, next)
-    else localStorage.setItem(STORAGE_KEY, 'neutral')
+    if (next === defaultSpeciality) localStorage.removeItem(STORAGE_KEY)
+    else localStorage.setItem(STORAGE_KEY, next)
   }
 
   return <SpecialityContext.Provider value={{ speciality, theme, setSpeciality, configuration }}>

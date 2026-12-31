@@ -6,3 +6,6 @@ out
 # Local metadata and generated TypeScript build cache
 .DS_Store
 *.tsbuildinfo
+
+# Original photo with a readable badge number; photo.jpg is the published copy
+contents/doctors/dr-aysharja/dr-aysjarja.jpg

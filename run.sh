@@ -10,5 +10,6 @@ fi
 
 rm -rf .next out
 
+# Choose another doctor with DOCTOR=dr-name ./run.sh (default: contents/settings.md).
 # Override the development port with PORT if needed.
 npm run dev -- --port "${PORT:-3010}"

@@ -1,6 +1,6 @@
 # Doctor name configuration
 
-Edit the name fields in `content/doctor/en/profile.md` and `content/doctor/bn/profile.md`. Each language owns its spelling. Keep the title in `salutation` only.
+Edit the name fields in `contents/doctors/<name>/en/profile.md` and `contents/doctors/<name>/bn/profile.md`. Each language owns its spelling. Keep the title in `salutation` only.
 
 ```yaml
 salutation: Dr.

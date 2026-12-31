@@ -1,13 +1,12 @@
-import fs from 'node:fs'
-import path from 'node:path'
-import matter from 'gray-matter'
-import type { ContentLanguage, DoctorNameParts, ProfileContent, PatientReview, Chamber } from '../types'
+import type { ContentLanguage, DoctorNameParts, ProfileContent, PatientReview, Chamber, Weekday } from '../types'
+import { doctorFile, readMarkdown, readRequiredData } from './sources'
 
-/** Editable content is read on the server and validated before static publication. */
-export function readEditableFile(relativePath: string): Record<string, unknown> {
-  const filename = path.join(process.cwd(), 'content', relativePath)
-  const { data } = matter(fs.readFileSync(filename, 'utf8'))
-  return structuredClone(data)
+export const WEEKDAYS: Weekday[] = ['sat', 'sun', 'mon', 'tue', 'wed', 'thu', 'fri']
+
+/** The doctor's file in this language, or English while a translation is missing. */
+function localizedFile(lang: ContentLanguage, name: string): string {
+  const requested = doctorFile(`${lang}/${name}`)
+  return readMarkdown(requested) ? requested : doctorFile(`en/${name}`)
 }
 
 function text(data: Record<string, unknown>, key: string, filename: string): string {
@@ -21,9 +20,8 @@ export type DoctorDetails = DoctorNameParts & Omit<ProfileContent, 'doctorName'>
 }
 
 export function loadDoctorDetails(lang: ContentLanguage): DoctorDetails {
-  const relative = `doctor/${lang}/profile.md`
-  const filename = fs.existsSync(path.join(process.cwd(), 'content', relative)) ? relative : 'doctor/en/profile.md'
-  const data = readEditableFile(filename)
+  const filename = localizedFile(lang, 'profile.md')
+  const data = readRequiredData(filename)
   for (const key of ['salutation', 'firstName', 'middleName', 'lastName', 'designation', 'affiliation', 'role', 'yearsOfExperience', 'bio', 'specializationSummary', 'specialization']) text(data, key, filename)
   for (const key of ['qualifications', 'languages', 'specializationTags']) {
     if (!Array.isArray(data[key]) || !data[key].every(item => typeof item === 'string')) {
@@ -34,35 +32,39 @@ export function loadDoctorDetails(lang: ContentLanguage): DoctorDetails {
 }
 
 export function loadPractice(lang: ContentLanguage) {
-  const data = readEditableFile('doctor/contact.md')
-  for (const key of ['phone', 'email', 'whatsapp', 'bookingPhone', 'bookingUrl']) text(data, key, 'doctor/contact.md')
+  const contactFile = doctorFile('contact.md')
+  const data = readRequiredData(contactFile)
+  for (const key of ['phone', 'email', 'whatsapp', 'bookingPhone', 'bookingUrl']) text(data, key, contactFile)
   for (const key of ['latitude', 'longitude']) {
     if (data[key] !== null && (typeof data[key] !== 'number' || !Number.isFinite(data[key]))) {
-      throw new Error(`doctor/contact.md: ${key} must be a number or null.`)
+      throw new Error(`${contactFile}: ${key} must be a number or null.`)
     }
   }
-  const requestedFile = `doctor/${lang}/chamber.md`
-  const localizedFile = fs.existsSync(path.join(process.cwd(), 'content', requestedFile))
-    ? requestedFile : 'doctor/en/chamber.md'
-  const localized = readEditableFile(localizedFile)
+  const visitingDays = data.visitingDays ?? []
+  if (!Array.isArray(visitingDays) || !visitingDays.every(day => WEEKDAYS.includes(day))) {
+    throw new Error(`${contactFile}: visitingDays must be a list using ${WEEKDAYS.join(', ')}. Use [] for none.`)
+  }
+  const chamberFile = localizedFile(lang, 'chamber.md')
+  const localized = readRequiredData(chamberFile)
   const chamber = localized.chamber as Record<string, unknown> | undefined
-  if (!chamber) throw new Error(`${localizedFile}: missing chamber`)
+  if (!chamber) throw new Error(`${chamberFile}: missing chamber`)
   const fields = Object.fromEntries(['name', 'address', 'visitingDays', 'visitingHours', 'googleMapsUrl']
-    .map(key => [key, text(chamber, key, `${localizedFile}: chamber`)])) as Omit<Chamber, 'phone'>
+    .map(key => [key, text(chamber, key, `${chamberFile}: chamber`)])) as Omit<Chamber, 'phone'>
   return {
     phone: data.phone as string, email: data.email as string, whatsapp: data.whatsapp as string,
     bookingPhone: (data.bookingPhone || data.phone) as string, bookingUrl: data.bookingUrl as string,
     latitude: data.latitude as number | null, longitude: data.longitude as number | null,
+    visitingDays: visitingDays as Weekday[],
     chamber: { ...fields, phone: (data.bookingPhone || data.phone) as string },
-    availability: text(localized, 'availability', localizedFile),
-    availabilityNote: text(localized, 'availabilityNote', localizedFile),
+    availability: text(localized, 'availability', chamberFile),
+    availabilityNote: text(localized, 'availabilityNote', chamberFile),
   }
 }
 
 export function loadPatientFeedback(lang: ContentLanguage) {
-  const filename = `doctor/${lang}/reviews.md`
-  if (!fs.existsSync(path.join(process.cwd(), 'content', filename))) return { featuredQuote: '', featuredAuthor: '', reviews: [] }
-  const data = readEditableFile(filename)
+  const filename = doctorFile(`${lang}/reviews.md`)
+  const data = readMarkdown(filename)?.data
+  if (!data) return { featuredQuote: '', featuredAuthor: '', reviews: [] }
   const featuredQuote = text(data, 'featuredQuote', filename)
   const featuredAuthor = text(data, 'featuredAuthor', filename)
   if (!Array.isArray(data.reviews)) throw new Error(`${filename}: reviews must be a list. Use [] for no reviews.`)

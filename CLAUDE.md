@@ -2,163 +2,51 @@
 
 ## What This Is
 
-A mobile-first language learning website. No database — all content is plain Markdown files. Deployable to GitHub Pages as a fully static site.
+A mobile-first website for doctors. One project serves many doctors: shared code and wording, plus a small content folder per doctor. No database; all content is Markdown, exported as a static site for GitHub Pages.
 
 ## Tech Stack
 
-- **Next.js 15** — App Router, `output: 'export'` (static), `trailingSlash: true`
-- **React 19**
-- **Tailwind CSS v4** — uses `@import "tailwindcss"` in globals.css, NOT `@tailwind base/components/utilities`
-- **gray-matter** — parses Markdown frontmatter
-- **react-markdown + remark-gfm** — renders Markdown with table support
-- TypeScript throughout
+- **Next.js 16**, App Router, `output: 'export'`, `trailingSlash: true`
+- **React 19**, TypeScript
+- **Tailwind CSS v4**: `@import "tailwindcss"` in `globals.css`, not `@tailwind`
+- **gray-matter**, **react-markdown + remark-gfm**
 
-## Critical: Tailwind v4 Dark Mode
+Dark mode uses the `.dark` class on `<html>`. `globals.css` must keep `@variant dark (&:is(.dark *));`, or `dark:` classes are ignored.
 
-Dark mode uses the `.dark` class on `<html>`, NOT the media query. This requires:
+## Content layers
 
-```css
-/* src/app/globals.css */
-@import "tailwindcss";
-@variant dark (&:is(.dark *));
-```
+`contents/shared` → `contents/specialities/<key>` → `contents/doctors/<slug>`, merged field by field; the last value wins. `visible: false` hides a page or service. `src/lib/content/sources.ts` does the merging.
 
-Without `@variant dark`, all `dark:` utility classes are silently ignored.
+The doctor is `DOCTOR` from the environment, else `defaultDoctor` in `contents/settings.md`. A build contains one doctor.
 
-## Project Structure
+- Never put doctor-specific facts in components, `shared` or `specialities`.
+- Never invent qualifications, awards or patient reviews.
+- Guides: `contents/README.md` (editing), `docs/new-doctor.md` (adding a doctor), `src/lib/README.md` (code).
 
-```
-rxprofile/
-├── src/
-│   ├── app/
-│   │   ├── layout.tsx                  # Root layout — wraps ThemeProvider + BottomNav
-│   │   ├── page.tsx                    # Home page (server) → renders HomeClient
-│   │   ├── HomeClient.tsx              # 'use client' — language selector dropdowns
-│   │   ├── globals.css                 # Tailwind v4 + dark mode variant + prose styles
-│   │   ├── [pair]/page.tsx             # Level selection (A1–C2) — server component
-│   │   ├── [pair]/[level]/page.tsx     # Stage list — server component
-│   │   ├── [pair]/[level]/[stage]/
-│   │   │   ├── page.tsx                # Stage content — server component
-│   │   │   └── StageContent.tsx        # 'use client' — renders react-markdown
-│   │   ├── courses/page.tsx            # All courses list — bottom nav "Courses" points here
-│   │   └── settings/page.tsx           # Settings page
-│   ├── components/
-│   │   ├── BottomNav.tsx               # 'use client' — fixed bottom nav (Home/Courses/Settings)
-│   │   ├── ThemeProvider.tsx           # 'use client' — reads localStorage, sets .dark on <html>
-│   │   └── ThemeToggle.tsx             # 'use client' — sun/moon toggle, uses useTheme()
-│   └── lib/
-│       ├── content.ts                  # All fs-based content loaders
-│       └── types.ts                    # TypeScript interfaces
-├── content/                            # All lesson content lives here
-│   ├── languages.json                  # Language definitions + pairs list
-│   ├── levels.json                     # CEFR level definitions (A1–C2)
-│   ├── bn-de/
-│   │   ├── meta.json
-│   │   └── a1/ (stage-01.md … stage-05.md)
-│   └── bn-pl/
-│       ├── meta.json
-│       └── a1/ (stage-01.md … stage-05.md)
-├── public/.nojekyll                    # Required for GitHub Pages
-├── next.config.ts
-├── run.sh                              # ./run.sh installs deps + starts dev server
-├── CLAUDE.md                           # This file
-└── README.md
-```
+## Design rules
 
-## Routing
+- All colors derive from `--site-brand` and `--site-accent`. No hard-coded colors in components.
+- Two designs, `classic` and `signboard`. `design` in a doctor's `site.md` is fixed; otherwise `defaultDesign` in `contents/settings.md` applies, which may be `dynamic` (the browser rotates designs per page load). The list is in `src/lib/appearance/designs.ts`. A design changes the layout of every page, not only the home page (`SignAside.tsx` is the signboard's side board). Signboard styles live in `src/app/signboard.css` under `[data-design="signboard"]`, with its home page in `SignboardHome.tsx`. Check both after shared style changes.
+- Component classes live in `src/app/globals.css`. Use `rem`: the font-size setting changes the root size.
+- Fonts: Anek Bangla (classic), Baloo Da 2 (signboard); each covers Bengali and Latin.
+- On the classic design, orthopaedic home pages use the body map; other specialities use the problem list (`problemFinder` in `speciality.md`).
+- Interface text goes in `src/lib/i18n/translations.ts`, in en, bn and hi.
 
-| URL | Page |
-|-----|------|
-| `/` | Home — language selector + available courses |
-| `/courses` | All courses list (bottom nav "Courses" links here) |
-| `/bn-de` | Level selection for Bengali → German |
-| `/bn-pl` | Level selection for Bengali → Polish |
-| `/bn-de/a1` | Stage list for A1 |
-| `/bn-de/a1/1` | Stage 1 content |
-| `/settings` | Settings page |
-
-`generateStaticParams` in all route pages is **data-driven** — reads from `languages.json` / `levels.json` / content filesystem. No hardcoded slugs (except `[level]/page.tsx` which iterates all levels × all pairs).
-
-## Content System (`src/lib/content/loaders.ts`)
-
-Doctor and resource pages load Markdown from `content/site.md` and `content/{language}/`, including `resources/*.md`. Server code uses `loadDoctorContent()` and `loadDoctorContentByLanguage()`; client components read the language provider.
-
-Shared application types are defined in `src/lib/types.ts` and imported with `import type`. Component props stay local to their component files. Learning utilities and their unused components have been removed.
-
-## Stage Markdown Format
-
-```markdown
----
-stage: 1
-title: "Powitania – Greetings"
-titleBn: "শুভেচ্ছা"
-description: "Short description shown on stage list."
-duration: "15 min"
-vocabulary: 9
----
-
-## Section heading
-
-Content with **bold**, tables, blockquotes, etc.
-```
-
-Files must be named `stage-01.md`, `stage-02.md`, … (zero-padded, sorted alphabetically = correct order).
-
-## Adding a New Language Pair
-
-1. Add to `content/languages.json` → `pairs` array with `from`, `to`, `slug`, `description`, `totalLearners`
-2. Create `content/{slug}/meta.json` with `title` (native), `titleEn`, `description`, `totalStages`
-3. Create `content/{slug}/a1/stage-01.md` … (at least 1 stage to activate the route)
-4. Nothing else — routes generate automatically
-
-## Available Language Pairs
-
-| Slug | From | To | A1 Stages |
-|------|------|----|-----------|
-| `bn-de` | Bengali 🇧🇩 | German 🇩🇪 | 5 (Greetings, Numbers, Colors, Days, Family) |
-| `bn-pl` | Bengali 🇧🇩 | Polish 🇵🇱 | 5 (Greetings, Numbers, Colors, Days, Family) |
-
-## Theme System
-
-- `ThemeProvider` wraps the entire app in `layout.tsx`
-- On mount: reads `localStorage.theme`, falls back to `prefers-color-scheme`
-- Toggles by adding/removing `.dark` class on `document.documentElement`
-- `useTheme()` hook exported from `ThemeProvider.tsx` — use in any client component
-- `ThemeToggle` button appears in every page header
-
-## Bottom Navigation
-
-Three items: **Home** (`/`), **Courses** (`/courses`), **Settings** (`/settings`).
-
-Active detection in `BottomNav.tsx`:
-- Home: exact match `pathname === '/'`
-- Courses: `/courses` OR any `/{xx}-{xx}/...` pattern (regex `^\/[a-z]{2}-[a-z]{2}`)
-- Settings: `pathname.startsWith('/settings')`
-
-## Key Decisions & Why
-
-| Decision | Reason |
-|----------|--------|
-| Static export (`output: 'export'`) | GitHub Pages deployment, no server needed |
-| Content in Markdown files | No database setup, version-controllable, portable |
-| `src/` directory layout | Standard Next.js 15 convention |
-| `@variant dark` in CSS | Tailwind v4 defaults to media query; class-based needed for JS toggle |
-| `/courses` page (not `/bn-de` in nav) | BottomNav was hardcoded to one pair — now shows all pairs |
-| `process.cwd()` not `__dirname` | Works correctly in Next.js server components |
-
-## Running Locally
+## Commands
 
 ```bash
-./run.sh          # installs deps if missing, then npm run dev
-# or
-npm install
-npm run dev       # http://localhost:3000
+./run.sh                    # port 3010; DOCTOR=dr-name ./run.sh for another doctor
+npm run build               # static files in out/
+npx tsx --test <file>       # tests sit beside the code as *.test.ts
+npm run create:doctor -- dr-name --name "Dr. Name" --speciality dental
 ```
 
-## Building / Deploying
+<!-- BEGIN:nextjs-agent-rules -->
 
-```bash
-npm run build     # outputs static files to out/
-# Deploy out/ to GitHub Pages
-# Set basePath in next.config.ts if deploying to a subdirectory
-```
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
