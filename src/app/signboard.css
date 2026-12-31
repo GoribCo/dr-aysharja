@@ -91,14 +91,6 @@
   [data-design="signboard"] .site-footer :focus-visible { outline-color: var(--link); }
 
   @media (max-width: 1023px) {
-    /* The menu is at the top; the bottom keeps one wide call button */
-    [data-design="signboard"] .site-header-inner { min-height: 3.75rem; gap: .5rem; }
-    [data-design="signboard"] .site-nav { gap: clamp(.55rem, 3.2vw, 1.5rem); }
-    [data-design="signboard"] .site-nav a { white-space: nowrap; }
-    [data-design="signboard"] .mobile-bar a.tab { display: none; }
-    [data-design="signboard"] .mobile-bar button.tab { flex: 0 0 auto; padding-inline: 1.4rem; background: var(--mist); }
-    [data-design="signboard"] .mobile-bar .btn { flex: 1; font-size: 1.2rem; }
-
     [data-design="signboard"] .page-shell:has(.sign-aside) { grid-template-columns: minmax(0, 1fr); gap: 0; padding-bottom: 0; }
     [data-design="signboard"] .sign-aside { position: static; display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 1rem; align-items: center; padding: 1.2rem; outline-offset: -.5rem; border-radius: .9rem; }
     .sign-aside img { margin: 0; }
@@ -106,8 +98,6 @@
     .sign-aside-visit { display: none; }
   }
   @media (max-width: 599px) {
-    [data-design="signboard"] .site-nav { font-size: 1.05rem; }
-    [data-design="signboard"] .site-nav a[href$="/contact/"] { display: none; }
     [data-design="signboard"] .service-rows { grid-template-columns: minmax(0, 1fr); }
   }
 

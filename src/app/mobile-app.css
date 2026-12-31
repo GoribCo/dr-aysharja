@@ -1,0 +1,104 @@
+/*
+ * Phones and tablets: the site behaves like an app in every design, with an app bar on top,
+ * a tab bar with icons below, sheets that slide up, and no website footer.
+ * The "app" layer comes after the others, so these rules win over the desktop layouts.
+ */
+@layer app {
+  .app-title, .app-back, .quick-actions, .mobile-bar { display: none; }
+
+  @media (max-width: 1023px) {
+    :root { --app-bar: calc(3.5rem + env(safe-area-inset-top)); --tab-bar: calc(4.25rem + env(safe-area-inset-bottom)); }
+    html { scroll-padding-top: calc(var(--app-bar) + 1rem); -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+    body { padding: 0 env(safe-area-inset-right) calc(var(--tab-bar) + 1.5rem) env(safe-area-inset-left); }
+    a, button, summary { touch-action: manipulation; }
+    .site-header, .mobile-bar, .quick-actions, .app-grid, .sheet-heading { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    :is(.btn, .tab, .icon-btn, .quick-actions a, .app-grid a, .choice):active { scale: .96; }
+    .site-footer { display: none; }
+    .page-enter { animation: page-enter 200ms ease-out; }
+
+    /* App bar: the doctor's name on the home screen, back button and page title elsewhere */
+    .site-header, [data-design="signboard"] .site-header { padding-top: env(safe-area-inset-top); border-bottom-color: var(--line); }
+    .site-header-inner, [data-design="signboard"] .site-header-inner { min-height: 3.5rem; gap: .25rem; }
+    .site-header .site-nav, [data-design="signboard"] .site-header .site-nav, .site-header .btn, .site-name small { display: none; }
+    [data-design="signboard"] .site-header .site-name { display: block; }
+    .site-name strong { font-size: 1.2rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .site-header[data-inner="true"] .site-name { display: none; }
+    .app-title { display: block; margin-right: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--heading); font-size: 1.3rem; font-weight: 600; }
+    .app-back { display: inline-flex; margin-left: -.85rem; }
+    .lang-switch { min-height: 2.75rem; padding-inline: .6rem; white-space: nowrap; }
+    .site-header .icon-btn:last-of-type { margin-right: -.6rem; }
+
+    /* The app bar already names the page; the heading stays for screen readers */
+    .page-head:not(.page-head-photo) { background: none; }
+    .page-head:not(.page-head-photo) .page-head-inner { padding-block: 1rem 0; }
+    .page-head:not(.page-head-photo) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .page-head:not(.page-head-photo) p { margin: 0; font-size: 1.1rem; }
+    .page-body { padding-block: 1.25rem 1.5rem; }
+
+    /* Section links scroll sideways and stay under the app bar */
+    .tabs, [data-design="signboard"] .tabs { position: sticky; top: var(--app-bar); z-index: 30; margin-inline: -1.25rem; padding-inline: 1.25rem; overflow-x: auto; background: var(--bg); scrollbar-width: none; }
+    [data-design="signboard"] .tabs { padding-block: .75rem; }
+    [data-design="signboard"] .tabs ul { flex-wrap: nowrap; }
+
+    /* The board on the profile is enough; other screens go straight to their content */
+    [data-design="signboard"] .sign-aside:not([data-profile="true"]) { display: none; }
+    [data-design="signboard"] .sign-aside { margin-top: 1rem; }
+    [data-design="signboard"] .page-head-photo { display: none; }
+
+    /* Tab bar */
+    .mobile-bar { display: block; position: fixed; inset: auto 0 0; z-index: 50; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+    .mobile-bar-inner { display: flex; max-width: 34rem; height: 4.25rem; margin-inline: auto; padding-inline: .25rem; }
+    .tab { display: flex; flex: 1 1 0; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; color: var(--subtle); font-size: .9rem; font-weight: 500; line-height: 1.25; white-space: nowrap; }
+    .tab svg { width: 1.6rem; height: 1.6rem; }
+    .tab:is([aria-current="page"], [data-active="true"]) { color: var(--link); font-weight: 700; }
+    .tab-call { flex-grow: 1.3; justify-content: flex-end; padding-bottom: .55rem; color: var(--heading); font-weight: 700; }
+    .tab-call svg { flex-shrink: 0; width: 3.6rem; height: 3.6rem; padding: 1rem; border-radius: 50%; background: var(--action); color: white; box-shadow: 0 0 0 .3rem var(--bg); }
+
+    /* Signboard: the bar floats, and the open page is a filled tab */
+    [data-design="signboard"] { --tab-bar: calc(5rem + env(safe-area-inset-bottom)); }
+    [data-design="signboard"] .mobile-bar { inset: auto .75rem calc(.6rem + env(safe-area-inset-bottom)); max-width: 34rem; margin-inline: auto; padding: .35rem; border: 2px solid var(--frame); border-radius: 1.2rem; box-shadow: 0 .5rem 1.6rem color-mix(in srgb, var(--site-brand) 28%, transparent); }
+    [data-design="signboard"] .mobile-bar-inner { height: 3.6rem; padding: 0; gap: .15rem; }
+    [data-design="signboard"] .tab { border-radius: .85rem; }
+    [data-design="signboard"] .tab:is([aria-current="page"], [data-active="true"]) { background: var(--mist); }
+    [data-design="signboard"] .tab-call { justify-content: center; padding: 0; background: var(--action); color: white; }
+    [data-design="signboard"] .tab-call svg { width: 1.6rem; height: 1.6rem; padding: 0; background: none; box-shadow: none; }
+
+    /* Home screen shortcuts */
+    .quick-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .75rem; padding-block: 1.25rem; }
+    .quick-actions a { display: flex; flex-direction: column; align-items: center; gap: .4rem; color: var(--heading); font-size: 1rem; font-weight: 600; line-height: 1.3; text-align: center; }
+    .quick-actions svg { width: 3.5rem; height: 3.5rem; padding: 1rem; border-radius: 50%; background: var(--mist); color: var(--link); }
+    [data-design="signboard"] .quick-actions { padding-block: 1rem 0; }
+    [data-design="signboard"] .quick-actions a { padding: .8rem .3rem .7rem; border-radius: .9rem; background: var(--mist); }
+    [data-design="signboard"] .quick-actions svg { width: 1.7rem; height: 1.7rem; padding: 0; background: none; }
+
+    /* Lists of problems open a service, so they read as app rows */
+    :is(.problem-list, .sign-problems li) a { position: relative; padding-right: 2rem; }
+    :is(.problem-list, .sign-problems li) a::after { content: ''; position: absolute; right: .5rem; top: 50%; width: .6rem; height: .6rem; border: solid var(--subtle); border-width: 2px 2px 0 0; transform: translateY(-50%) rotate(45deg); }
+    :is(.problem-list, .sign-problems li) a:active { background: var(--mist); }
+
+    /* Sheets */
+    .sheet { inset: auto 0 0; width: 100%; max-width: 40rem; height: auto; max-height: 88dvh; margin-inline: auto; border-radius: 1.4rem 1.4rem 0 0; padding-bottom: env(safe-area-inset-bottom); box-shadow: none; }
+    .sheet[open] { animation-name: sheet-up; }
+    .sheet-heading { position: sticky; top: 0; z-index: 1; align-items: center; padding: 1.6rem 1.25rem .8rem; border: 0; background: var(--bg); touch-action: none; }
+    .sheet-heading::before { content: ''; position: absolute; top: .6rem; left: 50%; width: 2.75rem; height: .3rem; margin-left: -1.375rem; border-radius: 1rem; background: var(--line); }
+    .sheet-content { padding: .5rem 1.25rem 1.5rem; }
+    .app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: 1.25rem .5rem; }
+    .app-grid a { display: flex; flex-direction: column; align-items: center; gap: .45rem; color: var(--heading); font-size: .95rem; font-weight: 500; line-height: 1.3; text-align: center; }
+    .app-grid svg { width: 3.5rem; height: 3.5rem; padding: .95rem; border-radius: 1rem; background: var(--mist); color: var(--link); }
+    .app-grid a[aria-current="page"] { font-weight: 700; }
+    .app-grid a[aria-current="page"] svg { background: var(--action); color: white; }
+    .sheet .site-credit { margin: 0; text-align: center; }
+  }
+
+  @media (max-width: 819px) {
+    .hero-actions .link { display: none; }
+    .hero-actions .btn { width: 100%; }
+    .section { padding-block: 2.25rem; }
+    [data-design="signboard"] .sign { margin-top: .75rem; }
+    [data-design="signboard"] .sign-note { width: calc(100% - 1.75rem); margin-inline: auto; padding-block: 1.1rem 1rem; border-radius: .9rem; }
+  }
+  @media (max-width: 359px) { .tab { font-size: .82rem; } .site-name strong { font-size: 1.1rem; } .app-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .app-grid a { font-size: .85rem; } }
+}
+
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes page-enter { from { opacity: .4; transform: translateY(.6rem); } to { opacity: 1; transform: none; } }

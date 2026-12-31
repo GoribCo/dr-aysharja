@@ -11,7 +11,7 @@ export default function SectionTabs({ label, items }: { label: string; items: { 
 
   useEffect(() => {
     const active = ref.current?.querySelector<HTMLElement>('[aria-current="page"]')
-    if (ref.current && active) ref.current.scrollLeft = active.offsetLeft - ref.current.offsetLeft - 20
+    if (ref.current && active) ref.current.scrollLeft += active.getBoundingClientRect().left - ref.current.getBoundingClientRect().left - 20
   }, [pathname])
 
   if (items.length < 2) return null

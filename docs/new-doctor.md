@@ -76,8 +76,10 @@ A template changes the layout of the whole site, not only its colors:
 | Menu | Name on the left, links and an Appointment button on the right | Links on the left, no name |
 | Inner pages | Full-width title band, details in lines | The doctor's board stays on the left, details in panels on the right |
 | Services | One per line | Two panels across |
-| Phone | Menu at the bottom | Menu at the top, one wide call button at the bottom |
-| Footer | Dark, left and right | Pale and centered |
+| Phone tab bar | Full width with a raised round call button | Floating, with the call button as a filled tab |
+| Footer (desktop) | Dark, left and right | Pale and centered |
+
+On phones and tablets every template works like an app: a bar on top with the page title and a back button, a tab bar with icons, and sheets that slide up. Visitors can also add the site to their home screen, where it opens without the browser's address bar. The icon is made from the doctor's `brand` color; set `branding.icon` in `site.md` to use another image. iPhones need a PNG, so avoid SVG there.
 
 The site has to be built and published again after a change.
 

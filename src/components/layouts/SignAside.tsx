@@ -6,6 +6,7 @@ import DoctorPhoto from '../DoctorPhoto'
 import { useContentLanguage } from '../ContentLanguageProvider'
 import { useUiLang } from '../UiLanguageProvider'
 import { list, text } from '@/lib/content/helpers'
+import { isNavigationItemActive } from '@/lib/navigation/routes'
 import { formatPhone, getAppointmentAction } from '@/lib/doctor/appointments'
 
 /** Signboard design: on inner pages the doctor's sign stays beside the content. The home page has the full sign. */
@@ -18,7 +19,7 @@ export default function SignAside() {
   const chamber = content.appointment?.chambers?.[0]
   const { phone } = getAppointmentAction(content.site.appointment ?? {})
 
-  return <aside className="sign-aside">
+  return <aside className="sign-aside" data-profile={isNavigationItemActive(pathname, '/profile/')}>
     <DoctorPhoto alt="" />
     <div>
       <Link href="/" className="sign-aside-name">{text(home, 'doctorName')}</Link>

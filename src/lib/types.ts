@@ -219,7 +219,6 @@ export interface Translations {
   settings: {
     panelTitle: string
     panelDescription: string
-    closePanel: string
     allSettings: string
     appearance: string
     theme: string
@@ -238,6 +237,8 @@ export interface Translations {
     specialityDesc: string
   }
   common: {
+    back: string
+    close: string
     home: string
     loading: string
     unavailable: string

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import CallButton from '@/components/CallButton'
 import DayStrip from '@/components/DayStrip'
 import DoctorPhoto from '@/components/DoctorPhoto'
+import QuickActions from '@/components/home/QuickActions'
 import { useUiLang } from '@/components/UiLanguageProvider'
 import { list, text } from '@/lib/content/helpers'
 import { formatPhone, getAppointmentAction } from '@/lib/doctor/appointments'
@@ -34,6 +35,8 @@ export default function SignboardHome({ content }: { content: DoctorContent }) {
         <div className="sign-photo"><DoctorPhoto alt={doctorName} /></div>
       </div>
     </section>
+
+    <QuickActions content={content} />
 
     {chamber && <section className="wrap sign-chamber" aria-label={t.doctor.visitDetails}>
       <DayStrip days={site.visitingDays} />

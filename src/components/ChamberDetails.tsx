@@ -2,6 +2,7 @@
 
 import DayStrip from './DayStrip'
 import { useUiLang } from './UiLanguageProvider'
+import { getMapLink } from '@/lib/doctor/appointments'
 import type { Chamber, SiteSettings } from '@/lib/types'
 
 /** Address, days and map, shared by the Appointment and Contact pages. */
@@ -9,7 +10,7 @@ export default function ChamberDetails({ chamber, site }: { chamber?: Chamber; s
   const { t } = useUiLang()
   const { latitude, longitude } = site?.contact ?? {}
   const located = latitude != null && longitude != null
-  const mapLink = chamber?.googleMapsUrl || (located ? `https://www.google.com/maps?q=${latitude},${longitude}` : '')
+  const mapLink = getMapLink(chamber, site)
   if (!chamber && !located) return null
 
   return <section className="two-col" aria-labelledby="chamber-title">
