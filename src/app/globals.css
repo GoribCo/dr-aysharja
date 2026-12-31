@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./signboard.css";
+@import "./mobile-app.css";
 
 /* Use class-based dark mode (.dark on <html>) instead of media query */
 @variant dark (&:is(.dark *));
@@ -121,17 +122,6 @@
   .lang-switch:hover { text-decoration: underline; text-underline-offset: .3em; }
   .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; flex-shrink: 0; border-radius: .5rem; color: var(--heading); }
   .icon-btn:hover { background: var(--mist); }
-
-  /* Mobile bar */
-  .mobile-bar { display: none; }
-  .mobile-bar-inner { display: flex; align-items: center; gap: .15rem; padding: .6rem .6rem; }
-  .mobile-bar a, .mobile-bar button { white-space: nowrap; }
-  .mobile-bar .tab { flex: 1; min-height: 2.75rem; display: grid; place-items: center; padding: 0 .3rem; border-radius: .4rem; color: var(--heading); font-size: 1rem; font-weight: 500; }
-  .mobile-bar .tab[aria-current="page"], .mobile-bar .tab[aria-expanded="true"] { background: var(--mist); color: var(--link); font-weight: 600; }
-  .mobile-bar .btn { font-size: 1rem; padding: .65rem .9rem .55rem; }
-  .more-menu { position: absolute; bottom: 100%; left: 0; right: 0; max-height: 70dvh; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; padding: .75rem 1.25rem; background: var(--bg); border-top: 1px solid var(--line); box-shadow: 0 -18px 40px rgb(0 0 0 / .14); }
-  .more-menu a { padding: .75rem 0 .6rem; border-bottom: 1px solid var(--line); color: var(--heading); font-weight: 500; }
-  .more-menu a[aria-current="page"] { color: var(--link); font-weight: 600; }
 
   /* Hero */
   .hero { display: grid; grid-template-columns: minmax(0, 1fr) 43%; background: var(--mist); }
@@ -265,23 +255,17 @@
   .site-credit a { text-decoration: underline; text-underline-offset: .25em; }
   .site-footer :focus-visible, .band :focus-visible { outline-color: white; }
 
-  /* Settings drawer */
-  .settings-drawer { position: fixed; inset: 0 0 0 auto; width: min(100%, 28rem); max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--text); box-shadow: -16px 0 60px rgb(0 0 0 / .2); overflow-y: auto; overscroll-behavior: contain; }
-  .settings-drawer[open] { animation: settings-slide-in 240ms ease-out; }
-  .settings-drawer::backdrop { background: rgb(8 12 18 / .5); }
-  .settings-drawer-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.5rem; border-bottom: 1px solid var(--line); }
-  .settings-drawer-heading h2 { font-size: 1.5rem; }
-  .settings-drawer-content { display: grid; gap: 1.75rem; padding: 1.5rem; }
+  /* Settings drawer; mobile-app.css turns it into a bottom sheet */
+  .sheet { position: fixed; inset: 0 0 0 auto; width: min(100%, 28rem); max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--text); box-shadow: -16px 0 60px rgb(0 0 0 / .2); overflow-y: auto; overscroll-behavior: contain; }
+  .sheet[open] { animation: settings-slide-in 240ms ease-out; }
+  .sheet::backdrop { background: rgb(8 12 18 / .5); }
+  .sheet-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.5rem; border-bottom: 1px solid var(--line); }
+  .sheet-heading h2 { font-size: 1.5rem; }
+  .sheet-content { display: grid; gap: 1.75rem; padding: 1.5rem; }
   .settings-group h3 { font-size: 1.2rem; margin-bottom: .6rem; }
   .settings-group p { margin-bottom: .75rem; }
 
   @media (max-width: 1023px) {
-    .site-nav, .site-header .btn { display: none; }
-    .site-header-inner { min-height: 4.25rem; gap: .75rem; }
-    .site-name small { display: none; }
-    .mobile-bar { display: block; position: fixed; inset: auto 0 0; z-index: 50; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
-    .mobile-bar-inner { max-width: 40rem; margin-inline: auto; }
-    .site-footer { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
     .band-grid { grid-template-columns: 1fr 1fr; }
     .band-grid .days { grid-column: 1 / -1; }
   }
@@ -308,8 +292,6 @@
     .page-body { padding-block: 1.75rem 3.25rem; }
     .tabs { margin-inline: -1.25rem; padding-inline: 1.25rem; }
   }
-  /* Smallest phones: the call button keeps its words and drops its icon. */
-  @media (max-width: 359px) { .mobile-bar .btn svg { display: none; } .mobile-bar .tab { padding-inline: .2rem; font-size: .95rem; } }
   @media (max-width: 420px) { .facts > div { grid-template-columns: 1fr; } }
 }
 

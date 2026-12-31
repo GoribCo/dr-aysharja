@@ -2,43 +2,37 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
 import CallButton from '@/components/CallButton'
+import Sheet from '@/components/Sheet'
+import { NavIcon } from '@/components/Icons'
 import { useContentLanguage } from '@/components/ContentLanguageProvider'
 import { useUiLang } from '@/components/UiLanguageProvider'
-import { headerNavigation, isGroupActive, isNavigationItemActive, navigationLabel, visibleNavigation } from '@/lib/navigation/routes'
+import SiteCredit from '@/components/layouts/SiteCredit'
+import { isGroupActive, isNavigationItemActive, mobileMoreNavigation, mobileTabs, navigationLabel } from '@/lib/navigation/routes'
 
+/** The phone's app-style tab bar: main pages around the call button, everything else in the "More" sheet. */
 export default function MobileBar() {
   const { content } = useContentLanguage()
   const { t } = useUiLang()
   const pathname = usePathname()
-  const [open, setOpen] = useState(false)
-  const bar = useRef<HTMLElement>(null)
-  const toggle = useRef<HTMLButtonElement>(null)
+  const tabs = mobileTabs(content, t).map(item => <Link key={item.path} href={item.path} className="tab"
+    aria-current={isGroupActive(pathname, item.path) ? 'page' : undefined}><NavIcon path={item.path} />{item.label}</Link>)
+  const more = mobileMoreNavigation(content)
 
-  useEffect(() => { setOpen(false) }, [pathname])
-  useEffect(() => {
-    if (!open) return
-    const outside = (event: MouseEvent) => { if (!bar.current?.contains(event.target as Node)) setOpen(false) }
-    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') { setOpen(false); toggle.current?.focus() } }
-    document.addEventListener('mousedown', outside)
-    document.addEventListener('keydown', escape)
-    return () => { document.removeEventListener('mousedown', outside); document.removeEventListener('keydown', escape) }
-  }, [open])
-
-  const tabs = headerNavigation(content, t).filter(item => item.path !== '/contact/')
-  const more = visibleNavigation(content).flatMap(item => item.children ?? [item]).filter(item => !tabs.some(tab => tab.path === item.path))
-
-  return <nav ref={bar} className="mobile-bar" aria-label={t.nav.more}>
-    {open && <div id="more-menu" className="more-menu">
-      {more.map(item => <Link key={item.path} href={item.path} onClick={() => setOpen(false)}
-        aria-current={isNavigationItemActive(pathname, item.path) ? 'page' : undefined}>{navigationLabel(item, t)}</Link>)}
-    </div>}
+  return <nav className="mobile-bar" aria-label={t.nav.home}>
     <div className="mobile-bar-inner">
-      {tabs.map(item => <Link key={item.path} href={item.path} className="tab"
-        aria-current={isGroupActive(pathname, item.path) ? 'page' : undefined}>{item.label}</Link>)}
-      <button ref={toggle} type="button" className="tab" aria-expanded={open} aria-controls="more-menu" onClick={() => setOpen(value => !value)}>{t.nav.more}</button>
-      <CallButton />
+      {tabs.slice(0, 2)}
+      <CallButton className="tab tab-call" />
+      {tabs.slice(2)}
+      <Sheet id="more-menu" title={t.nav.more}
+        trigger={(open, show) => <button type="button" className="tab" aria-haspopup="dialog" aria-expanded={open} aria-controls="more-menu"
+          data-active={more.some(item => isNavigationItemActive(pathname, item.path))} onClick={show}><NavIcon path="more" />{t.nav.more}</button>}>
+        {close => <>
+          <div className="app-grid">{more.map(item => <Link key={item.path} href={item.path} onClick={close}
+            aria-current={isNavigationItemActive(pathname, item.path) ? 'page' : undefined}><NavIcon path={item.path} />{navigationLabel(item, t)}</Link>)}</div>
+          <SiteCredit />
+        </>}
+      </Sheet>
     </div>
   </nav>
 }

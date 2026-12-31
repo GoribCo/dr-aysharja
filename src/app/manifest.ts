@@ -1,8 +1,8 @@
 import type { MetadataRoute } from 'next'
 import { loadDoctorIdentity, loadDoctorName, loadSiteSettings } from '@/lib/content/loaders'
 import { formatDoctorShortName } from '@/lib/doctor/name'
-import { loadSpecialities } from '@/lib/appearance/specialities'
 import { getDefaultLanguage } from '@/lib/site/config'
+import { getAppIcon, getBrandColor } from '@/lib/site/app-icon'
 import { BASE_PATH } from '@/lib/site/deployment'
 
 export const dynamic = 'force-static'
@@ -20,10 +20,9 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: root,
     display: 'standalone',
     background_color: '#ffffff',
-    theme_color: site.theme?.brand || loadSpecialities()[site.speciality ?? 'other'].brand,
-    icons: [
-      { src: `${BASE_PATH}${site.branding?.icon || '/icon.svg'}`, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
-      { src: `${BASE_PATH}${site.branding?.icon || '/icon.svg'}`, sizes: '512x512', type: 'image/svg+xml', purpose: 'maskable' },
-    ],
+    theme_color: getBrandColor(),
+    icons: site.branding?.icon
+      ? [{ src: getAppIcon(512), sizes: 'any', purpose: 'any' }]
+      : [192, 512].flatMap(size => (['any', 'maskable'] as const).map(purpose => ({ src: getAppIcon(size), sizes: `${size}x${size}`, type: 'image/png', purpose }))),
   }
 }

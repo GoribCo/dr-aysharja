@@ -4,6 +4,7 @@ import Link from 'next/link'
 import CallButton from '@/components/CallButton'
 import DayStrip from '@/components/DayStrip'
 import DoctorPhoto from '@/components/DoctorPhoto'
+import QuickActions from '@/components/home/QuickActions'
 import ProblemFinder from '@/components/home/ProblemFinder'
 import { useSpeciality } from '@/components/SpecialityProvider'
 import { useUiLang } from '@/components/UiLanguageProvider'
@@ -48,6 +49,8 @@ export default function ClassicHome({ content, lang }: { content: DoctorContent;
       </div>
       <div className="hero-photo"><DoctorPhoto alt={doctorName} /></div>
     </section>
+
+    <QuickActions content={content} />
 
     {chamber && <section className="band" aria-label={t.doctor.visitDetails}>
       <div className="wrap band-grid">

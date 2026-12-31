@@ -27,6 +27,7 @@ The doctor is `DOCTOR` from the environment, else `defaultDoctor` in `contents/s
 
 - All colors derive from `--site-brand` and `--site-accent`. No hard-coded colors in components.
 - Two designs, `classic` and `signboard`. `design` in a doctor's `site.md` is fixed; otherwise `defaultDesign` in `contents/settings.md` applies, which may be `dynamic` (the browser rotates designs per page load). The list is in `src/lib/appearance/designs.ts`. A design changes the layout of every page, not only the home page (`SignAside.tsx` is the signboard's side board). Signboard styles live in `src/app/signboard.css` under `[data-design="signboard"]`, with its home page in `SignboardHome.tsx`. Check both after shared style changes.
+- Below 1024px every design is an app shell (`src/app/mobile-app.css`, cascade layer `app`, which wins over the other styles): app bar in `SiteHeader`, tab bar and "More" sheet in `MobileBar`, shared `Sheet.tsx`, no footer. New pages need an icon in `Icons.tsx`.
 - Component classes live in `src/app/globals.css`. Use `rem`: the font-size setting changes the root size.
 - Fonts: Anek Bangla (classic), Baloo Da 2 (signboard); each covers Bengali and Latin.
 - On the classic design, orthopaedic home pages use the body map; other specialities use the problem list (`problemFinder` in `speciality.md`).

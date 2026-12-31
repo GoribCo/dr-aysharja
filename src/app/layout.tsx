@@ -1,4 +1,5 @@
 import { BASE_PATH, preferenceKey } from '@/lib/site/deployment'
+import { getAppIcon } from '@/lib/site/app-icon'
 import { getDefaultLanguage, getSiteUrl } from '@/lib/site/config'
 import type { Metadata, Viewport } from 'next'
 import type { CSSProperties } from 'react'
@@ -48,7 +49,7 @@ export async function generateMetadata(): Promise<Metadata> {
     applicationName: doctorName,
     icons: {
       icon: `${BASE_PATH}${site.branding?.icon || '/icon.svg'}`,
-      apple: `${BASE_PATH}${site.branding?.icon || '/icon.svg'}`,
+      apple: getAppIcon(180),
     },
     title: {
       default: `${doctorName} - Professional Profile`,
@@ -86,6 +87,8 @@ export function generateViewport(): Viewport {
   return {
     width: 'device-width',
     initialScale: 1,
+    // Lets the app bar and tab bar reach the edges of phones with a notch.
+    viewportFit: 'cover',
     themeColor: [
       { media: '(prefers-color-scheme: light)', color: '#ffffff' },
       { media: '(prefers-color-scheme: dark)', color: '#0c1118' },

@@ -36,6 +36,9 @@ export default function ThemeProvider({ children }: ThemeProviderProps) {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
     document.documentElement.style.colorScheme = theme
+    // The phone's status bar follows the chosen theme.
+    const background = getComputedStyle(document.body).backgroundColor
+    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => meta.setAttribute('content', background))
   }, [theme])
 
   function setPreference(next: ThemePreference) {

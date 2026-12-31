@@ -1,4 +1,4 @@
-import type { AppointmentConfig, AppointmentAction } from '../types'
+import type { AppointmentConfig, AppointmentAction, Chamber, SiteSettings } from '../types'
 
 export function normalizePhone(value?: string | null): string | null {
   if (typeof value !== 'string') return null
@@ -78,4 +78,11 @@ export function getAppointmentAction(input: Partial<AppointmentConfig> = {}): Ap
     phone,
     url,
   }
+}
+
+/** The chamber's own Google Maps link, else one made from the coordinates; empty when neither is known. */
+export function getMapLink(chamber?: Chamber, site?: SiteSettings): string {
+  const { latitude, longitude } = site?.contact ?? {}
+  if (chamber?.googleMapsUrl) return chamber.googleMapsUrl
+  return latitude != null && longitude != null ? `https://www.google.com/maps?q=${latitude},${longitude}` : ''
 }

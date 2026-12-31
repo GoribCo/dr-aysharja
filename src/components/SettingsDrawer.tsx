@@ -1,48 +1,21 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import AppearanceSettings from '@/components/AppearanceSettings'
+import Sheet from '@/components/Sheet'
 import { useUiLang } from '@/components/UiLanguageProvider'
-import { CloseIcon, SettingsIcon } from '@/components/Icons'
+import { SettingsIcon } from '@/components/Icons'
 
 export default function SettingsDrawer() {
   const { t } = useUiLang()
-  const dialog = useRef<HTMLDialogElement>(null)
-  const trigger = useRef<HTMLButtonElement>(null)
-  const [open, setOpen] = useState(false)
-
-  useEffect(() => {
-    if (!open) return
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = previous }
-  }, [open])
-
-  function close() { dialog.current?.close() }
-
-  return <>
-    <button ref={trigger} type="button" className="icon-btn" aria-label={t.settings.panelTitle}
-      title={t.settings.panelTitle} aria-haspopup="dialog" aria-expanded={open} aria-controls="display-settings"
-      onClick={() => { dialog.current?.showModal(); setOpen(true) }}>
+  return <Sheet id="display-settings" title={t.settings.panelTitle} description={t.settings.panelDescription}
+    trigger={(open, show) => <button type="button" className="icon-btn" aria-label={t.settings.panelTitle}
+      title={t.settings.panelTitle} aria-haspopup="dialog" aria-expanded={open} aria-controls="display-settings" onClick={show}>
       <SettingsIcon />
-    </button>
-    <dialog ref={dialog} id="display-settings" className="settings-drawer" aria-labelledby="display-settings-title"
-      onClose={() => { setOpen(false); trigger.current?.focus() }}
-      onClick={event => {
-        if (event.target !== event.currentTarget) return
-        const rect = event.currentTarget.getBoundingClientRect()
-        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) close()
-      }}>
-      <div className="settings-drawer-heading">
-        <div><h2 id="display-settings-title">{t.settings.panelTitle}</h2><p>{t.settings.panelDescription}</p></div>
-        <button type="button" autoFocus className="icon-btn" aria-label={t.settings.closePanel} onClick={close}>
-          <CloseIcon />
-        </button>
-      </div>
-      <div className="settings-drawer-content"><AppearanceSettings />
-        <Link href="/settings/" onClick={close} className="link">{t.settings.allSettings}</Link>
-      </div>
-    </dialog>
-  </>
+    </button>}>
+    {close => <>
+      <AppearanceSettings />
+      <Link href="/settings/" onClick={close} className="link">{t.settings.allSettings}</Link>
+    </>}
+  </Sheet>
 }

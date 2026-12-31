@@ -32,7 +32,6 @@ const en: Translations = {
   settings: {
     panelTitle: 'Display settings',
     panelDescription: 'Make this site comfortable to read.',
-    closePanel: 'Close settings',
     allSettings: 'All settings',
     appearance: 'Appearance',
     theme: 'Theme',
@@ -51,6 +50,8 @@ const en: Translations = {
     specialityDesc: 'Choose display colors. This does not change the doctor’s speciality.',
   },
   common: {
+    back: 'Back',
+    close: 'Close',
     home: 'Home',
     loading: 'Loading...',
     unavailable: 'This section is not yet available.',
@@ -145,7 +146,6 @@ const bn: Translations = {
   settings: {
     panelTitle: 'প্রদর্শন সেটিংস',
     panelDescription: 'পড়ার সুবিধামতো সাইটটি সাজিয়ে নিন।',
-    closePanel: 'সেটিংস বন্ধ করুন',
     allSettings: 'সব সেটিংস',
     appearance: 'চেহারা',
     theme: 'থিম',
@@ -164,6 +164,8 @@ const bn: Translations = {
     specialityDesc: 'প্রদর্শনের রং বেছে নিন। এতে চিকিৎসকের বিশেষত্ব বদলায় না।',
   },
   common: {
+    back: 'পেছনে যান',
+    close: 'বন্ধ করুন',
     home: 'হোম',
     loading: 'লোড হচ্ছে...',
     unavailable: 'এই বিভাগটি এখনো উপলভ্য নয়।',
@@ -258,7 +260,6 @@ const hi: Translations = {
   settings: {
     panelTitle: 'डिस्प्ले सेटिंग्स',
     panelDescription: 'पढ़ने की सुविधा के अनुसार साइट बदलें।',
-    closePanel: 'सेटिंग्स बंद करें',
     allSettings: 'सभी सेटिंग्स',
     appearance: 'दिखावट',
     theme: 'थीम',
@@ -277,6 +278,8 @@ const hi: Translations = {
     specialityDesc: 'डिस्प्ले के रंग चुनें। इससे डॉक्टर की विशेषज्ञता नहीं बदलती।',
   },
   common: {
+    back: 'वापस जाएँ',
+    close: 'बंद करें',
     home: 'होम',
     loading: 'लोड हो रहा है...',
     unavailable: 'यह अनुभाग अभी उपलब्ध नहीं है।',

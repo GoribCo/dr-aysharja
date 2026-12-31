@@ -55,7 +55,7 @@ export function navigationLabel(item: NavigationItem, t: Translations): string {
   return t.nav[item.label.toLowerCase() as keyof Translations['nav']] || item.label
 }
 
-/** Main menu. Remaining pages are reached from the footer, page tabs and the mobile "More" menu. */
+/** Main menu. Remaining pages are reached from the footer, page tabs and the phone's tab bar and "More" sheet. */
 export function headerNavigation(content: DoctorContent | null, t: Translations): { path: string; label: string }[] {
   const pages = visibleNavigation(content).flatMap(item => item.children ?? [item]).map(item => item.path)
   return [
@@ -70,4 +70,26 @@ export function headerNavigation(content: DoctorContent | null, t: Translations)
 export function isGroupActive(pathname: string, path: string): boolean {
   const group = navigation.primary.find(item => item.children?.some(child => child.path === path))
   return (group && path === '/profile/' ? group.children! : [{ path }]).some(item => isNavigationItemActive(pathname, item.path))
+}
+
+/** Phone tab bar: the pages beside the call button. */
+export function mobileTabs(content: DoctorContent | null, t: Translations) {
+  return headerNavigation(content, t).filter(item => item.path !== '/contact/')
+}
+
+/** Phone "More" sheet: pages without a tab. The About pages are left out because they are linked from each other. */
+export function mobileMoreNavigation(content: DoctorContent | null): NavigationItem[] {
+  return visibleNavigation(content).filter(item => !['/', '/about/', '/services/'].includes(item.path)).flatMap(item => item.children ?? [item])
+}
+
+/** Phone app bar: the open page's name and where "back" leads; null on the home page. */
+export function currentScreen(pathname: string, t: Translations): { title: string; parent: string | null } | null {
+  if (pathname === '/') return null
+  for (const group of navigation.primary) {
+    const item = (group.children ?? [group]).find(({ path }) => isNavigationItemActive(pathname, path))
+    if (!item) continue
+    const hasTab = item.path === '/profile/' || item.path === '/services/'
+    return { title: navigationLabel(item, t), parent: hasTab ? null : group.path === '/about/' ? '/profile/' : '/' }
+  }
+  return { title: '', parent: '/' }
 }
